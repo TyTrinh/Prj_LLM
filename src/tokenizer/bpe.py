@@ -63,6 +63,21 @@ class BytePairTokenizer:
 
         self._init_base_vocab()
 
+    @property
+    def pad_token_id(self) -> int:
+        """ID của token đệm <|pad|>."""
+        return self.special_tokens[PAD_TOKEN]
+
+    @property
+    def bos_token_id(self) -> int:
+        """ID của token bắt đầu chuỗi <|bos|>."""
+        return self.special_tokens[BOS_TOKEN]
+
+    @property
+    def eos_token_id(self) -> int:
+        """ID của token kết thúc chuỗi <|eos|>."""
+        return self.special_tokens[EOS_TOKEN]
+
     def _init_base_vocab(self) -> None:
         """Khởi tạo 256 byte cơ bản và special tokens trong vocab."""
         self.vocab.clear()

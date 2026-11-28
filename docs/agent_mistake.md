@@ -196,7 +196,50 @@
   - **Giải thích lý do:** Tuân thủ nguyên tắc **Định nghĩa trước, Sử dụng sau (Declare Before Use)**. Trong môi trường tương tác notebook, các cell phải độc lập, tự chứa (self-contained) và có thứ tự thực thi từ trên xuống dưới nghiêm ngặt để không bao giờ bị lỗi phụ thuộc trạng thái bộ nhớ đệm (stale kernel state).
 ---
 
-## MISTAKE 11: LỖI NAMEERROR "REPO_ROOT IS NOT DEFINED" TẠI CELL ĐO ĐẠC PROFILING KV CACHE
+## MISTAKE 13: LỖI ATTRIBUTEERROR: 'BYTEPAIRTOKENIZER' OBJECT HAS NO ATTRIBUTE 'EOS_TOKEN_ID'
+
+* **1. File vi phạm:** `src/tokenizer/bpe.py` và `notebooks/LLM_01_pretrain_base_model.ipynb` (Cell 17)
+* **2. Vi phạm gì:** Gọi thuộc tính `tokenizer.eos_token_id` theo thói quen HuggingFace Transformers, trong khi lớp `BytePairTokenizer` tự xây dựng chỉ lưu trong dictionary `tokenizer.special_tokens['<|eos|>']` mà chưa khai báo `@property`.
+* **3. Lỗi trước vi phạm & Hậu quả gây ra:**
+  - **Bản chất lỗi:** Trong module `src/tokenizer/bpe.py`, các special tokens được quản lý qua từ điển `self.special_tokens: Dict[str, int]`. Khi gọi trực tiếp `tokenizer.eos_token_id`, Python không tìm thấy thuộc tính và ném ngoại lệ: `AttributeError: 'BytePairTokenizer' object has no attribute 'eos_token_id'`.
+  - **Hậu quả:** Cell sinh demo văn bản bị crash ngay tại câu prompt đầu tiên.
+* **4. Cách khắc phục & Giải thích chi tiết:**
+  - **Mã nguồn khắc phục:**
+    1. Bổ sung các `@property` chuẩn hóa trong `src/tokenizer/bpe.py`:
+       ```python
+       @property
+       def pad_token_id(self) -> int:
+           return self.special_tokens[PAD_TOKEN]
+
+       @property
+       def bos_token_id(self) -> int:
+           return self.special_tokens[BOS_TOKEN]
+
+       @property
+       def eos_token_id(self) -> int:
+           return self.special_tokens[EOS_TOKEN]
+       ```
+    2. Trong Cell 17 của notebook, sử dụng fallback an toàn tương thích ngược:
+       ```python
+       eos_id = getattr(tokenizer, 'eos_token_id', tokenizer.special_tokens.get('<|eos|>', 2))
+       ```
+  - **Giải thích lý do:** Chuẩn hóa giao diện lập trình (API Interface Consistency). Việc trang bị các thuộc tính chuẩn (`eos_token_id`, `pad_token_id`, `bos_token_id`) giúp Tokenizer tương thích hoàn hảo với các pipeline sinh suy luận hiện đại mà không phụ thuộc vào cách truy cập dictionary nội bộ.
+
+
+* **1. File vi phạm:** `notebooks/LLM_01_pretrain_base_model.ipynb` (Cell 19)
+* **2. Vi phạm gì:** Phụ thuộc vào biến toàn cục `IS_KAGGLE` được khai báo ở Cell 1 mà không khởi tạo lại cục bộ trong cell đóng gói xuất kết quả.
+* **3. Lỗi trước vi phạm & Hậu quả gây ra:**
+  - **Bản chất lỗi:** Trong Jupyter Notebook, người dùng thường chỉ chạy lại các cell cuối (Cell 13 đo benchmark, Cell 17 demo text, Cell 19 tải zip) sau khi huấn luyện xong hoặc sau khi kết nối lại kernel. Nếu kernel bị refresh bộ nhớ, biến `IS_KAGGLE` bị giải phóng, làm nảy sinh `NameError: name 'IS_KAGGLE' is not defined` ngay dòng đầu tiên của Cell 19.
+  - **Hậu quả:** Người dùng không thể đóng gói và tải các file trọng số `base_model.pt` và biểu đồ về máy local.
+* **4. Cách khắc phục & Giải thích chi tiết:**
+  - **Mã nguồn khắc phục:** Tự chứa hoàn toàn (Self-contained) logic nhận diện môi trường và tự động gom toàn bộ các file `.pt` và `figures/`:
+    ```python
+    IS_KAGGLE = os.path.exists('/kaggle/working')
+    export_dir = '/kaggle/working/export_stage2' if IS_KAGGLE else './export_stage2'
+    zip_out = '/kaggle/working/giai_doan_2_results.zip' if IS_KAGGLE else './giai_doan_2_results.zip'
+    ```
+  - **Giải thích lý do:** Đảm bảo tính độc lập tuyệt đối của Cell đóng gói cuối cùng. Bất cứ khi nào người dùng bấm Run cell này, hệ thống đều tự nhận diện môi trường, tự gom đầy đủ trọng số và hiển thị ngay link tải về mà không phụ thuộc vào trạng thái của các cell trước.
+
 
 * **1. File vi phạm:** `notebooks/LLM_01_pretrain_base_model.ipynb` (Cell 13 và Cell 15)
 * **2. Vi phạm gì:** Sử dụng biến `REPO_ROOT` để tạo đường dẫn `figures_dir = os.path.join(REPO_ROOT, 'docs/figures')` mà không kiểm tra biến này có tồn tại trong không gian tên toàn cục (globals) của Kernel hay không (khi người dùng chỉ chạy lại các cell phía sau sau khi restart kernel).
