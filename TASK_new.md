@@ -54,27 +54,27 @@
         2. *Decoding (Sinh từng token tiếp theo):* Chỉ tính toán trên 1 token mới nhất ($T=1$), nối (concatenate) $K, V$ mới vào cache cũ để truy xuất lại toàn bộ lịch sử
     - [x]  Viết hàm sinh văn bản tự hồi quy `generate()` hỗ trợ Greedy Search, Temperature Sampling và Top-k / Top-p Sampling
 - **Chuẩn bị dữ liệu và Tokenize cho Pretraining mới**
-    - [ ]  Nạp đúng 500.000 story đã split và khóa ở Giai đoạn 1 (475.000 Train / 25.000 Validation).
-    - [ ]  Load tokenizer artifact Vocab 8.192 (8K) đã train; kiểm tra fingerprint/hash và special-token IDs trước khi encode.
-    - [ ]  Dùng đúng cùng tokenizer artifact để encode cả Train và Validation; không train lại tokenizer trong notebook Pretraining.
-    - [ ]  Chèn `<|eos|>` đúng một lần tại ranh giới mỗi story; kiểm tra không mất hoặc lặp EOS. Ghi rõ chiến lược packing và xử lý ranh giới document; không xem EOS đơn thuần là cơ chế ngăn attention nhìn sang document trước.
-    - [ ]  Lưu `train.bin`, `val.bin` và metadata: dataset version, số stories, số tokens sau encode, tokenizer hash, split seed và special-token IDs.
-    - [ ]  Không tái sử dụng `train.bin`/`val.bin` cũ đã tokenize bằng Vocab 261.
+    - [x]  Nạp đúng 500.000 story đã split và khóa ở Giai đoạn 1 (475.000 Train / 25.000 Validation).
+    - [x]  Load tokenizer artifact Vocab 8.192 (8K) đã train; kiểm tra fingerprint/hash và special-token IDs trước khi encode.
+    - [x]  Dùng đúng cùng tokenizer artifact để encode cả Train và Validation; không train lại tokenizer trong notebook Pretraining.
+    - [x]  Chèn `<|eos|>` đúng một lần tại ranh giới mỗi story; kiểm tra không mất hoặc lặp EOS. Ghi rõ chiến lược packing và xử lý ranh giới document; không xem EOS đơn thuần là cơ chế ngăn attention nhìn sang document trước.
+    - [x]  Lưu `train.bin`, `val.bin` và metadata: dataset version, số stories, số tokens sau encode, tokenizer hash, split seed và special-token IDs.
+    - [x]  Không tái sử dụng `train.bin`/`val.bin` cũ đã tokenize bằng Vocab 261.
 - **Tiền huấn luyện Base Model mới trên Kaggle (Scratch – Vocab 8K)**
-    - [ ]  Khởi tạo GPTModel mới với `vocab_size=8192`; giữ kiến trúc Backbone đã chốt (d_model=512, n_layers=8, n_heads=8, RMSNorm, RoPE, SwiGLU, Weight Tying). Đối chiếu `block_size` trong config/model với `TRAIN_BLOCK_SIZE=512`; không để hai khái niệm bị nhầm lẫn.
-    - [ ]  Không load trọng số checkpoint Vocab 261 vào model Vocab 8K. Giữ checkpoint cũ ở vùng lưu trữ legacy để đối chứng; không ghi đè.
-    - [ ]  Benchmark 20–50 optimizer steps trước khi train chính thức; thử micro-batch nhỏ (bắt đầu 4, cân nhắc 8 nếu VRAM cho phép), điều chỉnh gradient accumulation theo peak VRAM và effective batch thực tế.
-    - [ ]  Ghi nhận throughput, peak VRAM, loss, gradient norm và tình trạng AMP/NaN/Inf; chỉ chốt batch config sau benchmark trên GPU thực tế.
-    - [ ]  Chạy Pretraining mới từ Step 0; mục tiêu 4.600 optimizer steps (1.5 Epochs), đánh giá tại các mốc 500/1.000/1.500/2.000/2.500/4.600 steps.
-    - [ ]  Thiết lập Learning Rate schedule mới từ Step 0 (warmup + cosine); không dùng LR/scheduler state của checkpoint Vocab 261. Chọn peak LR sau pilot, không mặc định giữ nguyên lịch cũ khi chưa kiểm tra ổn định.
-    - [ ]  Tính số token thực tế sau BPE và số token positions đã xử lý (`steps × effective_batch_sequences × sequence_length`); không suy số token bằng giả định tokens/story cố định và không gọi random memmap sampling là một epoch đầy đủ.
-    - [ ]  Lưu checkpoint định kỳ và tách riêng `initial`, `last`, `best`; lưu đầy đủ model, optimizer, AMP scaler, step, RNG, config, tokenizer hash, dataset metadata và trạng thái sampling cần thiết để resume.
-    - [ ]  Lưu output vào thư mục versioned riêng, ví dụ `checkpoints/pretrain_bpe8k_500k/`; không ghi đè `base_model.pt`/`last_checkpoint.pt` của lần chạy Vocab 261.
-    - [ ]  Chốt Base Model mới theo best validation checkpoint và kiểm tra generation trước khi chuyển sang SFT.
+    - [x]  Khởi tạo GPTModel mới với `vocab_size=8192`; giữ kiến trúc Backbone đã chốt (d_model=512, n_layers=8, n_heads=8, RMSNorm, RoPE, SwiGLU, Weight Tying). Đối chiếu `block_size` trong config/model với `TRAIN_BLOCK_SIZE=512`; không để hai khái niệm bị nhầm lẫn.
+    - [x]  Không load trọng số checkpoint Vocab 261 vào model Vocab 8K. Giữ checkpoint cũ ở vùng lưu trữ legacy để đối chứng; không ghi đè.
+    - [x]  Benchmark 20–50 optimizer steps trước khi train chính thức; thử micro-batch nhỏ (bắt đầu 4, cân nhắc 8 nếu VRAM cho phép), điều chỉnh gradient accumulation theo peak VRAM và effective batch thực tế.
+    - [x]  Ghi nhận throughput, peak VRAM, loss, gradient norm và tình trạng AMP/NaN/Inf; chỉ chốt batch config sau benchmark trên GPU thực tế.
+    - [x]  Chạy Pretraining mới từ Step 0; mục tiêu 4.600 optimizer steps (1.5 Epochs), đánh giá tại các mốc 500/1.000/1.500/2.000/2.500/4.600 steps.
+    - [x]  Thiết lập Learning Rate schedule mới từ Step 0 (warmup + cosine); không dùng LR/scheduler state của checkpoint Vocab 261. Chọn peak LR sau pilot, không mặc định giữ nguyên lịch cũ khi chưa kiểm tra ổn định.
+    - [x]  Tính số token thực tế sau BPE và số token positions đã xử lý (`steps × effective_batch_sequences × sequence_length`); không suy số token bằng giả định tokens/story cố định và không gọi random memmap sampling là một epoch đầy đủ.
+    - [x]  Lưu checkpoint định kỳ và tách riêng `initial`, `last`, `best`; lưu đầy đủ model, optimizer, AMP scaler, step, RNG, config, tokenizer hash, dataset metadata và trạng thái sampling cần thiết để resume.
+    - [x]  Lưu output vào thư mục versioned riêng, ví dụ `checkpoints/pretrain_bpe8k_500k/`; không ghi đè `base_model.pt`/`last_checkpoint.pt` của lần chạy Vocab 261.
+    - [x]  Chốt Base Model mới theo best validation checkpoint và kiểm tra generation trước khi chuyển sang SFT.
 - **Đo đạc thực nghiệm KV Cache (Profiling)**
     - [x]  Viết script benchmark đo đạc hiệu năng ở 2 trạng thái **Bật KV Cache** vs. **Tắt KV Cache** tại 4 mốc độ dài ngữ cảnh: $L \in \{128, 512, 1024, 2048\}$
     - [x]  Ghi nhận đủ 4 chỉ số: Tốc độ sinh từ (`Tokens/giây`), `First Token Latency` (TTFT), `Next Token Latency` (TPOT), và `Peak VRAM` (`torch.cuda.max_memory_allocated()`)
-    - [ ]  **Chốt Checkpoint 2 cuối:** Chạy lại profiling và demo bằng Base Model BPE 8K; giữ kết quả Vocab 261 làm baseline legacy, không dùng thay cho kết quả model cuối.
+    - [x]  **Chốt Checkpoint 2 cuối:** Chạy lại profiling và demo bằng Base Model BPE 8K; giữ kết quả Vocab 261 làm baseline legacy, không dùng thay cho kết quả model cuối.
 
 ## Giai đoạn 3: Tự code LoRA & Huấn luyện SFT
 
@@ -115,18 +115,18 @@
     - **Ngữ nghĩa `<|eos|>`:** Vừa là End-of-Turn (kết thúc lượt Assistant) vừa là End-of-Sequence; **bắt buộc tính loss** (không được mask -100).
 
     **Kế hoạch so sánh Full Fine-tuning vs LoRA:**
-    - [ ]  **Checkpoint 3A-FFT (Full Fine-tuning):** Chạy 1 lần SFT không inject LoRA, cập nhật toàn bộ $W_0$ với `LR=1e-5`, `EPOCHS=1`, lưu `sft_full.pt`. Đây là baseline đối chứng.
-    - [ ]  **Checkpoint 3A-LoRA (LoRA SFT):** Inject LoRA (r=8, α=16), freeze $W_0$, chạy SFT với `LR=1e-4`, `EPOCHS=2`, lưu `sft_lora.pt`.
-    - [ ]  **So sánh định lượng:** Báo cáo số tham số trainable, peak VRAM, thời gian/epoch, Val Loss cuối, và chất lượng sinh định tính qua 5 prompt chuẩn.
+    - [x]  **Checkpoint 3A-FFT (Full Fine-tuning):** Chạy 1 lần SFT không inject LoRA, cập nhật toàn bộ $W_0$ với `LR=1e-5`, `EPOCHS=1`, lưu `sft_full.pt`. Đây là baseline đối chứng.
+    - [x]  **Checkpoint 3A-LoRA (LoRA SFT):** Inject LoRA (r=8, α=16), freeze $W_0$, chạy SFT với `LR=1e-4`, `EPOCHS=2`, lưu `sft_lora.pt`.
+    - [x]  **So sánh định lượng:** Báo cáo số tham số trainable, peak VRAM, thời gian/epoch, Val Loss cuối, và chất lượng sinh định tính qua 5 prompt chuẩn.
 
     - [x]  Tải tập `Alpaca-Cleaned`, định dạng lại theo Chat Template thống nhất: `<|user|>{prompt}<|assistant|>{response}<|eos|>`
-    - [ ]  Load đúng tokenizer artifact Vocab 8K đã dùng trong Pretraining; kiểm tra tokenizer hash, special-token IDs và `model.config.vocab_size` khớp nhau. Xóa mọi assert/hardcode cố định `vocab_size=261`.
-    - [ ]  Nạp Base Model mới từ `pretrain_bpe8k_500k/best_checkpoint`; không nạp checkpoint legacy Vocab 261.
-    - [ ]  Kiểm tra encode/decode trên prompt/response tiếng Anh và tiếng Việt, EOS, padding và giới hạn sequence length trước khi SFT.
+    - [x]  Load đúng tokenizer artifact Vocab 8K đã dùng trong Pretraining; kiểm tra tokenizer hash, special-token IDs và `model.config.vocab_size` khớp nhau. Xóa mọi assert/hardcode cố định `vocab_size=261`.
+    - [x]  Nạp Base Model mới từ `pretrain_bpe8k_500k/best_checkpoint`; không nạp checkpoint legacy Vocab 261.
+    - [x]  Kiểm tra encode/decode trên prompt/response tiếng Anh và tiếng Việt, EOS, padding và giới hạn sequence length trước khi SFT.
     - [x]  **Tạo Loss Mask (Quan trọng):** Gán nhãn `-100` cho toàn bộ phần `<|user|>{prompt}<|assistant|>` để hàm Cross-Entropy Loss chỉ tính lỗi trên câu trả lời của Assistant (không ép mô hình học thuộc lòng câu hỏi). Token `<|eos|>` của Assistant **bắt buộc giữ nguyên ID** (không mask -100).
-    - [ ]  Trộn 200 mẫu Replay Buffer từ TinyStories Train split (index 200k–475k, seed=42) vào 1800 mẫu Alpaca; shuffle toàn bộ trước khi chia Val split.
-    - [ ]  Chạy huấn luyện SFT LoRA trên Kaggle trong ~20–30 phút với tham số đã chốt ở bảng trên; chạy thêm 1 lần Full FT ngắn (~10 phút, 1 epoch) để lấy baseline đối chứng.
-    - [ ]  **Chốt Checkpoint 3A:** Xuất biểu đồ SFT Loss (cả 2 chế độ) + Chạy thử nghiệm đối chứng: Base Model (nói lan man) → Full FT → LoRA SFT (trả lời đúng và biết dừng ở `<|eos|>`)
+    - [x]  Trộn 200 mẫu Replay Buffer từ TinyStories Train split (index 200k–475k, seed=42) vào 1800 mẫu Alpaca; shuffle toàn bộ trước khi chia Val split.
+    - [x]  Chạy huấn luyện SFT LoRA trên Kaggle trong ~20–30 phút với tham số đã chốt ở bảng trên; chạy thêm 1 lần Full FT ngắn (~10 phút, 1 epoch) để lấy baseline đối chứng.
+    - [x]  **Chốt Checkpoint 3A:** Xuất biểu đồ SFT Loss (cả 2 chế độ) + Chạy thử nghiệm đối chứng: Base Model (nói lan man) → Full FT → LoRA SFT (trả lời đúng và biết dừng ở `<|eos|>`)
 
 ## Giai đoạn 4: Code DPO Loss & Behavior Alignment
 
