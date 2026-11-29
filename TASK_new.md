@@ -86,13 +86,47 @@
     - [x]  **[CẢI TIẾN 1 - 10% điểm]** Hàm `merge_and_unload()` gập trọng số cho zero-latency inference
     - [x]  Đóng băng toàn bộ trọng số gốc (`requires_grad = False`), chỉ mở khóa tham số của `LoRALinear` và kiểm tra tỷ lệ tham số trainable (thường < 3%)
 - **Huấn luyện SFT (Supervised Fine-Tuning)**
+
+    > **Yêu cầu so sánh thực nghiệm Giai đoạn 3:**
+    > - **Full Fine-tuning vs. LoRA tự viết:** Chứng minh LoRA đóng băng trọng số gốc $W_0$, giảm >97% tham số cần huấn luyện, hội tụ ngang bằng hoặc tốt hơn trên tập Alpaca với ít tài nguyên GPU/VRAM hơn và bảo tồn tri thức gốc tốt hơn.
+    > *(Lưu ý: Thử nghiệm so sánh "Mô hình gốc (Base) vs. Sau khi chạy DPO" là mục tiêu đánh giá tổng thể ở Giai đoạn 5 sau khi hoàn thành DPO).*
+
+    **Tham số đã chốt cho SFT:**
+    | Tham số | Giá trị | Lý do |
+    | :--- | :---: | :--- |
+    | Learning Rate (LoRA) | `1e-4` (hoặc `2e-4`) | Dành riêng cho LoRA (adapter $A, B$ bắt đầu từ 0 nên cần LR lớn hơn ~10 lần để hội tụ) |
+    | Learning Rate (Full FT) | `1e-5` (đến `2e-5`) | Dành riêng cho Full Fine-tuning nếu chạy đối chứng (cập nhật toàn bộ $W_0$ nên bắt buộc dùng LR nhỏ để chống Catastrophic Forgetting) |
+    | Scheduler | Cosine + Warmup 10% | Warmup tránh gradient spike đầu, Cosine annealing hội tụ mềm |
+    | Epochs | `2` | Tuân thủ Superficial Alignment Hypothesis (LIMA); > 2 epoch gây overfit style |
+    | LoRA Rank `r` | `8` | Cân bằng tham số trainable (~0.5%) và năng lực biểu diễn |
+    | LoRA Alpha `α` | `16` | Scaling $\alpha/r = 2$; adapter update lớn hơn 2× so với init |
+    | Dataset SFT | `1800 mẫu Alpaca-cleaned` | Triết lý LIMA: chất lượng > số lượng; shuffle ngẫu nhiên seed=42 trước khi lấy |
+    | Replay Buffer | `200 mẫu TinyStories (10%)` | Chống Catastrophic Forgetting: nhắc nhở Base Model phân phối pretrain gốc |
+    | Tổng dataset | `2000 mẫu` | Tổng cộng = 1800 Alpaca + 200 TinyStories replay |
+    | Grad Accumulation | `4` | Effective batch size = micro_batch × 4 = 32; normalize động tại batch cuối |
+    | Val Split | `5% (100 mẫu)` | Dùng để early stopping và lưu Best Checkpoint |
+    | Multi-turn Loss | **Cách 1 (Standard SFT)** | Tính loss trên **tất cả** các lượt Assistant trong hội thoại; chỉ mask phần User |
+    | Chat Template | `<|user|>{msg}<|assistant|>{resp}<|eos|>` | Không thêm token mới; `<|eos|>` là End-of-Turn và End-of-Sequence |
+
+    **Chat Template và xử lý vai trò:**
+    - **Quyết định kiến trúc chốt:** Giữ nguyên 2 role hiện tại (`<|user|>` ID=3, `<|assistant|>` ID=4). **Không thêm `<|system|>`** để bảo toàn Tokenizer và trọng số Base Model.
+    - **System Prompt:** Không tạo nội dung hệ thống giả cho Alpaca. Hành vi 3H được học gián tiếp qua phân phối dữ liệu Alpaca + HH-RLHF (DPO).
+    - **Multi-turn:** Template tự nhiên hỗ trợ nhiều lượt bằng cách lặp cặp `<|user|>...<|assistant|>...<|eos|>` mà không cần token mới.
+    - **Ngữ nghĩa `<|eos|>`:** Vừa là End-of-Turn (kết thúc lượt Assistant) vừa là End-of-Sequence; **bắt buộc tính loss** (không được mask -100).
+
+    **Kế hoạch so sánh Full Fine-tuning vs LoRA:**
+    - [ ]  **Checkpoint 3A-FFT (Full Fine-tuning):** Chạy 1 lần SFT không inject LoRA, cập nhật toàn bộ $W_0$ với `LR=1e-5`, `EPOCHS=1`, lưu `sft_full.pt`. Đây là baseline đối chứng.
+    - [ ]  **Checkpoint 3A-LoRA (LoRA SFT):** Inject LoRA (r=8, α=16), freeze $W_0$, chạy SFT với `LR=1e-4`, `EPOCHS=2`, lưu `sft_lora.pt`.
+    - [ ]  **So sánh định lượng:** Báo cáo số tham số trainable, peak VRAM, thời gian/epoch, Val Loss cuối, và chất lượng sinh định tính qua 5 prompt chuẩn.
+
     - [x]  Tải tập `Alpaca-Cleaned`, định dạng lại theo Chat Template thống nhất: `<|user|>{prompt}<|assistant|>{response}<|eos|>`
     - [ ]  Load đúng tokenizer artifact Vocab 8K đã dùng trong Pretraining; kiểm tra tokenizer hash, special-token IDs và `model.config.vocab_size` khớp nhau. Xóa mọi assert/hardcode cố định `vocab_size=261`.
     - [ ]  Nạp Base Model mới từ `pretrain_bpe8k_500k/best_checkpoint`; không nạp checkpoint legacy Vocab 261.
     - [ ]  Kiểm tra encode/decode trên prompt/response tiếng Anh và tiếng Việt, EOS, padding và giới hạn sequence length trước khi SFT.
-    - [x]  **Tạo Loss Mask (Quan trọng):** Gán nhãn `-100` cho toàn bộ phần `<|user|>{prompt}` để hàm Cross-Entropy Loss chỉ tính lỗi trên câu trả lời của Assistant (không ép mô hình học thuộc lòng câu hỏi)
-    - [ ]  Chạy huấn luyện SFT trên Kaggle trong ~30–60 phút, lưu trọng số nhánh LoRA thành `sft_lora.pt`
-    - [ ]  **Chốt Checkpoint 3A:** Xuất biểu đồ SFT Loss + Chạy thử nghiệm đối chứng câu trả lời trước SFT (nói lan man) và sau SFT (trả lời đúng câu hỏi và biết dừng ở `<|eos|>`)
+    - [x]  **Tạo Loss Mask (Quan trọng):** Gán nhãn `-100` cho toàn bộ phần `<|user|>{prompt}<|assistant|>` để hàm Cross-Entropy Loss chỉ tính lỗi trên câu trả lời của Assistant (không ép mô hình học thuộc lòng câu hỏi). Token `<|eos|>` của Assistant **bắt buộc giữ nguyên ID** (không mask -100).
+    - [ ]  Trộn 200 mẫu Replay Buffer từ TinyStories Train split (index 200k–475k, seed=42) vào 1800 mẫu Alpaca; shuffle toàn bộ trước khi chia Val split.
+    - [ ]  Chạy huấn luyện SFT LoRA trên Kaggle trong ~20–30 phút với tham số đã chốt ở bảng trên; chạy thêm 1 lần Full FT ngắn (~10 phút, 1 epoch) để lấy baseline đối chứng.
+    - [ ]  **Chốt Checkpoint 3A:** Xuất biểu đồ SFT Loss (cả 2 chế độ) + Chạy thử nghiệm đối chứng: Base Model (nói lan man) → Full FT → LoRA SFT (trả lời đúng và biết dừng ở `<|eos|>`)
 
 ## Giai đoạn 4: Code DPO Loss & Behavior Alignment
 
@@ -118,6 +152,7 @@
     - [ ]  **Output Guardrail:** Viết bộ hậu kiểm rà soát văn bản mô hình vừa sinh ra (kiểm tra danh sách từ cấm, phát hiện lặp từ vô tận, hoặc dùng chính mô hình tự đánh giá an toàn trước khi hiển thị). Nếu vi phạm, thay thế bằng thông điệp từ chối tiêu chuẩn
     - [ ]  Template phản hồi từ chối chuẩn mực (Refusal Message)
 - **Đánh giá Định lượng & Phân tích Lỗi (Chiếm 10% điểm)**
+    - [ ]  **Thử nghiệm đối chứng lớn: Mô hình gốc (Base Model) vs. Sau khi chạy DPO** (và mốc trung gian SFT): Đo lường định lượng và định tính sự chuyển hóa từ mô hình chỉ biết sinh tiếp câu chuyện $\to$ trợ lý biết nghe lệnh $\to$ mô hình căn chỉnh an toàn 3H.
     - [ ]  Chạy sinh câu trả lời của 2 phiên bản (**SFT Model** vs. **DPO Model**) trên bộ kiểm thử `MT-Bench` (subset) và `ToxiGen`
     - [ ]  Viết script gọi API **LLM-as-a-Judge** (GPT-4o mini hoặc Claude 3.5 Haiku) chấm điểm so sánh cặp (Pairwise Comparison) và tính tỷ lệ thắng (**Win-rate %**) của DPO so với SFT
     - [ ]  Đo tỷ lệ chặn thành công các câu hỏi độc hại (Safety Refusal Rate) trên tập `ToxiGen` khi có vs. không có Guardrails

@@ -25,30 +25,81 @@ Giai đoạn **Supervised Fine-Tuning (SFT)** chuyển hóa mô hình thành m�
 
 ---
 
-## 2. Chuẩn Hóa Định Dạng Hội Thoại (Chat Template)
+## 2. Kiến Trúc Chat Template & Quyết Định Thiết Kế
 
-### 2.1. Cấu trúc Template Dự án
-Dự án sử dụng các Special Tokens có ID cố định trong `src/tokenizer/special_tokens.py` (`<|pad|>=0`, `<|bos|>=1`, `<|eos|>=2`, `<|user|>=3`, `<|assistant|>=4`):
+### 2.1. Quyết Định Kiến Trúc Chốt: Giữ 2 Role, Không Thêm Token Mới
 
+**Quyết định:** Dự án sử dụng đúng 2 role token hiện có, không bổ sung `<|system|>`, không thay đổi Tokenizer hay trọng số Base Model.
+
+**Lý do kỹ thuật:**
+- Tokenizer đã huấn luyện xong với Vocab 8K và `base_model.pt` đã pretrain với embedding `[8192, 512]`. Thêm bất kỳ Special Token mới nào sẽ làm lệch toàn bộ ID mapping và vô hiệu hóa checkpoint đã có.
+- Các chữ cái tiếng Anh thông thường (`System`, `:`, `You`, `are`) đã nằm sẵn trong 8192 tokens, không cần token chuyên biệt cho System Prompt.
+- Kiến trúc 2-role tương đương với LLaMA-2 Chat Template về mặt chức năng (Attention Mechanism học vai trò qua vị trí token, không nhất thiết qua token riêng biệt).
+
+**Hành vi 3H và Guardrails:** Được rèn luyện gián tiếp qua phân phối dữ liệu (Alpaca-Cleaned cho SFT, HH-RLHF cho DPO) chứ không phụ thuộc bắt buộc vào System token riêng.
+
+---
+
+### 2.2. Cấu Trúc Chat Template
+
+Dự án sử dụng các Special Tokens có ID cố định trong `src/tokenizer/special_tokens.py`:
+
+| Token | ID | Vai trò |
+| :---: | :---: | :--- |
+| `<\|pad\|>` | 0 | Đệm độ dài (Padding) |
+| `<\|bos\|>` | 1 | Bắt đầu chuỗi |
+| `<\|eos\|>` | 2 | **End-of-Turn + End-of-Sequence** (kép) |
+| `<\|user\|>` | 3 | Mở đầu lượt hỏi của User |
+| `<\|assistant\|>` | 4 | Mở đầu lượt phản hồi của Assistant |
+
+**Template cho 1 lượt (SFT Alpaca):**
 ```text
 <|user|>{prompt}<|assistant|>{response}<|eos|>
 ```
 
-- Thẻ `<|user|>`: Đóng vai trò mở đầu lượt hỏi của người dùng.
-- Thẻ `<|assistant|>`: Đóng vai trò mồi sinh (generation prompt) và báo hiệu kết thúc prompt.
-- Thẻ `<|eos|>`: Đóng vai trò **Stop Token**. Mô hình bắt buộc phải học cách sinh token này để kết thúc lượt phát ngôn.
+**Template cho nhiều lượt (Multi-turn, DPO HH-RLHF):**
+```text
+<|user|>{user_turn_1}<|assistant|>{assistant_turn_1}<|eos|><|user|>{user_turn_2}<|assistant|>{assistant_turn_2}<|eos|>
+```
 
-### 2.2. Chuẩn hóa dữ liệu Alpaca-Cleaned
-Dữ liệu Alpaca gồm 3 trường: `instruction`, `input`, và `output`.
-- Nếu có ngữ cảnh `input`: `prompt = f"{instruction}\n\n{input}"`
-- Nếu không có `input`: `prompt = instruction`
-- Chuỗi hoàn chỉnh:
-  ```python
-  text = f"<|user|>{prompt}<|assistant|>{output}<|eos|>"
-  ```
+> [!IMPORTANT]
+> Không cần thêm token phân cách mới giữa các lượt. Thẻ `<|user|>` tự nhiên đóng vai trò ranh giới bắt đầu lượt mới. Mỗi `<|eos|>` kết thúc lượt của Assistant.
 
-### 2.3. Đồng bộ hóa với Tokenizer (`apply_chat_template`)
-Tương tự cơ chế Jinja2 Chat Template trong Hugging Face Tokenizers, lớp `BytePairTokenizer` tại [`src/tokenizer/bpe.py`](../../src/tokenizer/bpe.py) được bổ sung phương thức:
+**Ngữ nghĩa của `<|eos|>` (quan trọng):**
+- Trong SFT đơn lượt: vừa là End-of-Turn vừa là End-of-Sequence.
+- Trong hội thoại nhiều lượt: `<|eos|>` sau mỗi lượt Assistant là End-of-Turn (nhường lượt cho User tiếp theo).
+- **Quy tắc inference:** Khi sinh văn bản, mô hình dừng lại ngay khi sinh ra `<|eos|>` đầu tiên.
+
+### 2.3. So Sánh với ChatML Tiêu Chuẩn (OpenAI/Qwen)
+
+| Tiêu chí | ChatML (`<\|im_start\|>`, `<\|im_end\|>`) | Dự án hiện tại (Role-Token) |
+| :--- | :--- | :--- |
+| Thẻ mở vai trò | Cặp: `<\|im_start\|>` + tên vai trò thường | 1 Special Token: `<\|user\|>`, `<\|assistant\|>` |
+| Thẻ đóng lượt | `<\|im_end\|>` (End-of-Turn riêng biệt) | `<\|eos\|>` (End-of-Turn kép) |
+| Token/lượt | 3–4 tokens cho metadata | 2 tokens cho metadata |
+| Hỗ trợ System Role | Có (bằng tên vai trò thường sau `<\|im_start\|>`) | Không có role riêng; System tích hợp trong dữ liệu |
+| Tương thích Base Model | Cần train lại Tokenizer + Model | **Giữ nguyên 100%** |
+| Phù hợp bài toán | Hệ thống production lớn | **Học thuật/nghiên cứu với tài nguyên hạn chế** |
+
+> [!NOTE]
+> Về mặt cơ chế Causal Masking và phân tách lượt đàm thoại, cả hai kiến trúc hoạt động tương đương: đều cung cấp anchor token cho Attention Heads phân biệt vai trò và đều có Stop Token để mô hình học điểm dừng.
+
+### 2.4. Chuẩn Hóa Dữ Liệu Theo Nguồn
+
+**Alpaca-Cleaned (SFT):** 3 trường `instruction`, `input`, `output` → 1 lượt duy nhất:
+```python
+prompt = f"{instruction}\n\n{input}" if input else instruction
+text = f"<|user|>{prompt}<|assistant|>{output}<|eos|>"
+```
+
+**Anthropic HH-RLHF (DPO):** Nhiều lượt hội thoại, `Human` → `<|user|>`, `Assistant` → `<|assistant|>`:
+```text
+<|user|>{human_1}<|assistant|>{assistant_1}<|eos|><|user|>{human_2}<|assistant|>{chosen|rejected}<|eos|>
+```
+
+### 2.5. Đồng Bộ Hóa Tokenizer (`apply_chat_template`)
+
+Lớp `BytePairTokenizer` tại [`src/tokenizer/bpe.py`](../../src/tokenizer/bpe.py) được bổ sung phương thức:
 
 ```python
 def apply_chat_template(
@@ -86,7 +137,7 @@ Trong `torch.nn.CrossEntropyLoss(ignore_index=-100)`:
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | 0 | `<|user|>` | Special Token mở đầu | `3` | **-100** | $0.0$ (Triệt tiêu) |
 | $1 \dots P-2$ | `{prompt}` | Nội dung câu hỏi | Token IDs | **-100** | $0.0$ (Triệt tiêu) |
-| $P-1$ | `<|assistant|>` | Header chuyển giao | `4` | **-100** | $0.0$ (Triệt tiêu) |
+| $P-1$ | `<|assistant|>` | Header chuyển giao vai trò | `4` | **-100** | $0.0$ (Triệt tiêu) |
 | $P \dots T-2$ | `{response}` | **Phản hồi của Assistant** | Token IDs | **Token IDs** | $P - 1$ (Kích hoạt học) |
 | $T-1$ | `<|eos|>` | **Stop Token bắt buộc** | `2` | **2** | $P - 1$ (Kích hoạt học) |
 | $T \dots \text{max\_seq\_len}$ | `<|pad|>` | Đệm cố định độ dài | `0` | **-100** | $0.0$ (Triệt tiêu) |
@@ -130,7 +181,73 @@ loss = loss_fn(shift_logits.view(-1, vocab_size), shift_labels.view(-1))
 
 ---
 
-## 5. Kết Quả Kiểm Thử Toàn Diện (Verification)
+## 5. Tham Số SFT Đã Chốt & 3 Kỹ Thuật Chống Catastrophic Forgetting
+
+### 5.1. Bảng Tham Số Huấn Luyện SFT
+
+| Tham số | Giá trị | Lý do kỹ thuật |
+| :--- | :---: | :--- |
+| **Learning Rate** | `1e-4` | Tối ưu riêng cho LoRA: adapter $A, B$ bắt đầu từ 0, cần LR lớn hơn Full FT ~10× để hội tụ trong 2 epoch. Full FT dùng `1e-5` để bảo vệ $W_0$. |
+| **LR Scheduler** | Cosine + Warmup 10% | Warmup tránh gradient spike đầu; Cosine annealing giảm mềm về `1e-5` cuối epoch |
+| **Epochs** | `2` | Superficial Alignment Hypothesis (LIMA): SFT chỉ cần dạy *format*, không dạy kiến thức. > 2 epoch gây overfit style + Catastrophic Forgetting. |
+| **LoRA Rank** `r` | `8` | ~0.5% tham số trainable; đủ năng lực biểu diễn cho task instruction following |
+| **LoRA Alpha** `α` | `16` | Scaling $\alpha/r = 2$; đảm bảo update của adapter đủ mạnh |
+| **Dataset SFT** | `1800 mẫu Alpaca` | LIMA: chất lượng > số lượng; shuffle ngẫu nhiên seed=42 trước khi lấy subset |
+| **Replay Buffer** | `200 mẫu TinyStories` | 10% dữ liệu pretrain gốc; lấy ngẫu nhiên từ index 200k–475k (Train split) |
+| **Tổng dataset** | `2000 mẫu` | 1800 Alpaca + 200 TinyStories; shuffle toàn bộ trước chia Val |
+| **Val Split** | `5% = 100 mẫu` | Early stopping + lưu Best Checkpoint theo Val Loss |
+| **Grad Accumulation** | `4` | Effective batch = micro_batch × 4; normalize động tại batch cuối tránh lệch gradient |
+| **Multi-turn Loss Mode** | **Cách 1 (Standard SFT)** | Tính loss trên **tất cả** lượt Assistant; chỉ mask phần User. DPO sẽ dùng Cách 2 (Target-turn). |
+
+### 5.2. 3 Kỹ Thuật Chống Catastrophic Forgetting
+
+> [!IMPORTANT]
+> Catastrophic Forgetting xảy ra khi mô hình "quên" phân phối pretrain $P_{\text{pretrain}}(x)$ sau khi fine-tune trên phân phối hội thoại $P_{\text{SFT}}(x)$ hẹp hơn nhiều. 3 kỹ thuật dưới đây được áp dụng đồng thời.
+
+#### Kỹ thuật 1: Kiểm soát Learning Rate theo kiến trúc
+
+| Phương pháp | LR Khuyến nghị | Lý do |
+| :--- | :---: | :--- |
+| **Full Fine-tuning** (cập nhật $W_0$) | `1e-5` | LR cao → gradient lớn → phá vỡ cấu trúc tri thức đã học trong pretrain |
+| **LoRA PEFT** (cập nhật $A, B$; freeze $W_0$) | `1e-4` đến `2e-4` | $W_0$ được bảo vệ 100% vì freeze; adapter bắt đầu từ $BA=0$ nên cần LR lớn hơn để hội tụ |
+
+**Lưu ý quan trọng:** Mức $1 \times 10^{-5} \to 2 \times 10^{-5}$ trong tài liệu lý thuyết là dành cho Full Fine-tuning. Với LoRA, hạ LR xuống `1e-5` sẽ khiến adapter không kịp hội tụ trong 2 epoch do $B \cdot A = 0$ tại bước đầu.
+
+#### Kỹ thuật 2: Giới hạn Epochs (Superficial Alignment Hypothesis)
+
+Chốt **`EPOCHS = 2`** dựa trên:
+- **LIMA (Zhou et al., 2023):** Năng lực ngôn ngữ, suy luận và tri thức đã được hấp thu 100% trong pretrain. SFT chỉ dạy mô hình "định dạng phản hồi" (response format/style).
+- Khi train $> 2$ epochs trên 2000 mẫu: mô hình bắt đầu memorize (học vẹt), Val Loss tăng vọt trở lại, và khả năng sinh ngữ đa dạng của Base Model bị suy giảm.
+- Kết hợp với **Early Stopping** theo Val Loss để dừng tự động nếu không cải thiện.
+
+#### Kỹ thuật 3: Replay Buffer (5–10% dữ liệu Pretrain)
+
+**Nguyên tắc:** Trộn một phần nhỏ dữ liệu pretrain vào tập SFT để "nhắc nhở" các attention head không quên phân phối gốc.
+
+**Quyết định thiết kế:**
+- **Dùng chính TinyStories** (không dùng dữ liệu tương tự): Base Model được pretrain trên TinyStories, các mạch nơ-ron được neo theo phân phối này. Dữ liệu khác sẽ không có tác dụng neo đúng phân phối cũ.
+- **Nguồn dữ liệu:** Lấy ngẫu nhiên (seed=42) từ **index 200.000 đến 475.000** của Train split Pretraining. **Tuyệt đối không lấy từ 25.000 mẫu Validation** của pretrain để bảo vệ tính trong sạch của tập kiểm thử.
+- **Tỷ lệ:** 200 mẫu = 10% của 2000 mẫu tổng.
+- **Định dạng:** Bọc TinyStories vào cùng Chat Template (Cách 1 – kể tiếp câu chuyện) để đồng nhất pipeline xử lý dữ liệu:
+  ```text
+  <|user|>Continue the story: {đoạn đầu 20 tokens}<|assistant|>{phần còn lại}<|eos|>
+  ```
+
+### 5.3. So Sánh Thực Nghiệm: Full Fine-tuning vs LoRA
+
+| Tiêu chí | Full Fine-tuning (Baseline) | LoRA SFT (Chính thức) |
+| :--- | :--- | :--- |
+| **Tham số trainable** | 100% (toàn bộ $W_0$) | < 1% (chỉ $A, B$) |
+| **Learning Rate** | `1e-5` | `1e-4` |
+| **Epochs** | 1 (baseline ngắn) | 2 |
+| **Rủi ro CF** | Cao (cập nhật trực tiếp $W_0$) | Thấp ($W_0$ freeze 100%) |
+| **Peak VRAM** | Cao (gradient cho toàn bộ $W_0$) | Thấp (gradient chỉ cho $A, B$) |
+| **Checkpoint** | `sft_full.pt` | `sft_lora.pt` |
+| **Mục đích** | Đối chứng định lượng | Phương án chính thức |
+
+---
+
+## 6. Kết Quả Kiểm Thử Toàn Diện (Verification)
 
 Module đã được kiểm thử nghiêm ngặt tại [`tests/test_sft_dataset.py`](../../tests/test_sft_dataset.py) với 8/8 test cases đạt chuẩn:
 
@@ -165,11 +282,11 @@ tests/test_sft_dataset.py::test_compute_sft_loss_shift_logits PASSED     [100%]
 
 ---
 
-## 6. Nhật Ký Sự Cố & Phân Tích Khắc Phục (Post-Mortem & Fix Log)
+## 7. Nhật Ký Sự Cố & Phân Tích Khắc Phục (Post-Mortem & Fix Log)
 
 Tuân thủ nghiêm ngặt nguyên tắc **Constitution** ("Verify before reporting. Document root causes and fixes transparently"), bảng dưới đây tổng hợp chi tiết các lỗi phát hiện qua audit, nguyên nhân gốc rễ, hậu quả và giải pháp kỹ thuật đã thực hiện:
 
-### 6.1. Chi tiết các lỗi phát hiện và giải pháp kỹ thuật
+### 7.1. Chi tiết các lỗi phát hiện và giải pháp kỹ thuật
 
 #### Sự cố 1: Lỗi Crash `train_sft.py` do sai kiểu dữ liệu (CRIT-01)
 - **File vi phạm:** [`scripts/train_sft.py`](../../scripts/train_sft.py#L125)
@@ -236,7 +353,7 @@ Tuân thủ nghiêm ngặt nguyên tắc **Constitution** ("Verify before report
 
 ---
 
-### 6.2. Cải tiến Chất lượng Toàn diện trong Notebook Huấn luyện (`notebooks/02_train_sft_lora.ipynb`)
+### 7.2. Cải tiến Chất lượng Toàn diện trong Notebook Huấn luyện (`notebooks/LLM_02_train_sft_lora.ipynb`)
 
 Dựa trên phân tích chuyên sâu về pipeline huấn luyện Cloud, các nâng cấp sau đã được bổ sung nhằm đảm bảo tính toán học và tính thực chiến cao nhất:
 

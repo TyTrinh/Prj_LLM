@@ -80,7 +80,7 @@ def test_target_loss_masking_values(dummy_tokenizer):
         {"instruction": "Xin chào!", "input": "", "output": "Chào bạn!"}
     ]
     dataset = AlpacaSFTDataset(data=raw_data)
-    collator = SFTDataCollator(tokenizer=dummy_tokenizer, max_seq_len=64, ignore_index=-100)
+    collator = SFTDataCollator(tokenizer=dummy_tokenizer, max_seq_len=64, ignore_index=-100, dynamic_padding=False)
     batch = collator([dataset[0]])
 
     input_ids = batch["input_ids"][0]
@@ -131,7 +131,7 @@ def test_compute_sft_loss_gradient_elimination(dummy_tokenizer):
     - Token prompt cuối cùng dự đoán token đầu tiên của response (label != -100) -> gradient != 0.
     - Token cuối cùng của sequence (index -1) bị shift loại bỏ -> gradient tại logit -1 phải = 0.
     """
-    collator = SFTDataCollator(tokenizer=dummy_tokenizer, max_seq_len=32, ignore_index=-100)
+    collator = SFTDataCollator(tokenizer=dummy_tokenizer, max_seq_len=32, ignore_index=-100, dynamic_padding=False)
     batch = collator([{"prompt": "Hi", "response": "Hello"}])
 
     labels = batch["labels"]  # (1, 32)

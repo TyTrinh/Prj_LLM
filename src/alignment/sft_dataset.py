@@ -21,7 +21,7 @@ RESPONSIBILITY:
 
 import json
 import logging
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 import torch
 import torch.nn as nn
 from torch.utils.data import Dataset
@@ -61,27 +61,52 @@ def compute_sft_loss(
     logits: torch.Tensor,
     labels: torch.Tensor,
     ignore_index: int = -100,
-) -> torch.Tensor:
+    reduction: str = "mean",
+) -> Union[torch.Tensor, Tuple[torch.Tensor, int]]:
     """
     Tính hàm mất mát Cross-Entropy chuẩn cho Causal LM (Next-Token Prediction):
     - Logits tại bước t dự đoán token tại bước t+1:
         shift_logits = logits[..., :-1, :].contiguous()
         shift_labels = labels[..., 1:].contiguous()
     - Triệt tiêu hoàn toàn gradient tại các vị trí mang nhãn `ignore_index` (-100).
+
+    Args:
+        logits: Tensor [B, T, V]
+        labels: Tensor [B, T]
+        ignore_index: Giá trị nhãn bỏ qua (mặc định -100)
+        reduction: 'mean' (trung bình batch), 'sum' (tổng loss token),
+                   hoặc 'token_sum' (trả về tuple (loss_sum, num_valid_tokens))
     """
-    # Shift logits và labels để khớp nhịp dự đoán token kế tiếp
     shift_logits = logits[..., :-1, :].contiguous()
     shift_labels = labels[..., 1:].contiguous()
 
     vocab_size = shift_logits.size(-1)
-    loss_fn = nn.CrossEntropyLoss(ignore_index=ignore_index)
-    loss = loss_fn(shift_logits.view(-1, vocab_size), shift_labels.view(-1))
-    return loss
+    flat_logits = shift_logits.view(-1, vocab_size)
+    flat_labels = shift_labels.view(-1)
+
+    valid_mask = flat_labels != ignore_index
+    num_valid_tokens = int(valid_mask.sum().item())
+
+    if reduction == "token_sum":
+        loss_fn = nn.CrossEntropyLoss(ignore_index=ignore_index, reduction="sum")
+        loss_sum = loss_fn(flat_logits, flat_labels)
+        return loss_sum, num_valid_tokens
+
+    if reduction == "sum":
+        loss_fn = nn.CrossEntropyLoss(ignore_index=ignore_index, reduction="sum")
+        return loss_fn(flat_logits, flat_labels)
+
+    # Mặc định reduction == 'mean'
+    loss_fn = nn.CrossEntropyLoss(ignore_index=ignore_index, reduction="mean")
+    return loss_fn(flat_logits, flat_labels)
 
 
 class AlpacaSFTDataset(Dataset):
     """
     Dataset cho tập dữ liệu Alpaca-Cleaned phục vụ huấn luyện SFT.
+    Hỗ trợ trộn Replay Buffer (ví dụ: các mẫu TinyStories) nhằm phòng chống
+    hiện tượng quên lãng thảm họa (Catastrophic Forgetting).
+
     Mỗi mẫu chứa:
         - prompt: Câu lệnh/ngữ cảnh của User
         - response: Câu trả lời mẫu của Assistant
@@ -92,14 +117,21 @@ class AlpacaSFTDataset(Dataset):
         data: Optional[List[Dict[str, Any]]] = None,
         file_path: Optional[str] = None,
         max_samples: Optional[int] = None,
+        shuffle: bool = False,
+        seed: int = 42,
     ):
         if data is not None:
-            raw_data = data
+            raw_data = list(data)
         elif file_path is not None:
             with open(file_path, "r", encoding="utf-8") as f:
                 raw_data = json.load(f)
         else:
             raw_data = []
+
+        if shuffle:
+            import random
+            rng = random.Random(seed)
+            rng.shuffle(raw_data)
 
         if max_samples is not None and max_samples > 0:
             raw_data = raw_data[:max_samples]
@@ -124,6 +156,92 @@ class AlpacaSFTDataset(Dataset):
 
     def __getitem__(self, idx: int) -> Dict[str, str]:
         return self.samples[idx]
+
+
+class PretrainReplayDataset(Dataset):
+    """
+    Dataset phục vụ Replay Buffer từ nguồn tiền huấn luyện (ví dụ: TinyStories).
+    Giữ nguyên mục tiêu huấn luyện Causal LM nguyên bản:
+    - Toàn bộ chuỗi văn bản được tính loss (Next-Token Prediction).
+    - Không gán nhãn ép buộc theo cấu trúc giả tạo User-Assistant.
+    - Tokenizer mã hóa trực tiếp và tự động ghim token <|eos|> ở cuối.
+    """
+
+    def __init__(
+        self,
+        texts: List[str],
+        tokenizer,
+        max_seq_len: int = 512,
+        pad_id: int = PAD_ID,
+        eos_id: int = EOS_ID,
+    ):
+        self.tokenizer = tokenizer
+        self.max_seq_len = max_seq_len
+        self.pad_id = pad_id
+        self.eos_id = eos_id
+        self.samples: List[str] = [t.strip() for t in texts if t and t.strip()]
+
+    def __len__(self) -> int:
+        return len(self.samples)
+
+    def __getitem__(self, idx: int) -> str:
+        return self.samples[idx]
+
+
+class PretrainReplayCollator:
+    """
+    Collator cho Pretrain Replay:
+    - Tokenize toàn bộ văn bản và thêm <|eos|> ở cuối.
+    - Labels = Input IDs (tất cả token đều được tính loss Next-Token Prediction).
+    - Padding tokens nhận nhãn -100 để không tính loss.
+    """
+
+    def __init__(
+        self,
+        tokenizer,
+        max_seq_len: int = 512,
+        pad_id: int = PAD_ID,
+        eos_id: int = EOS_ID,
+        dynamic_padding: bool = True,
+    ):
+        self.tokenizer = tokenizer
+        self.max_seq_len = max_seq_len
+        self.pad_id = pad_id
+        self.eos_id = eos_id
+        self.dynamic_padding = dynamic_padding
+
+    def __call__(self, batch: List[str]) -> Dict[str, torch.Tensor]:
+        batch_input_ids = []
+        batch_labels = []
+
+        for text in batch:
+            ids = self.tokenizer.encode(text)
+            if not ids or ids[-1] != self.eos_id:
+                ids.append(self.eos_id)
+            if len(ids) > self.max_seq_len:
+                ids = ids[: self.max_seq_len - 1] + [self.eos_id]
+
+            batch_input_ids.append(ids)
+            # Trong Causal LM Pretrain: toàn bộ tokens đều là target
+            batch_labels.append(list(ids))
+
+        max_len = max(len(ids) for ids in batch_input_ids) if self.dynamic_padding else self.max_seq_len
+
+        padded_input_ids = []
+        padded_labels = []
+        padded_attention_mask = []
+
+        for ids, lbls in zip(batch_input_ids, batch_labels):
+            pad_len = max_len - len(ids)
+            padded_input_ids.append(ids + [self.pad_id] * pad_len)
+            padded_labels.append(lbls + [-100] * pad_len)
+            padded_attention_mask.append([1] * len(ids) + [0] * pad_len)
+
+        return {
+            "input_ids": torch.tensor(padded_input_ids, dtype=torch.long),
+            "labels": torch.tensor(padded_labels, dtype=torch.long),
+            "attention_mask": torch.tensor(padded_attention_mask, dtype=torch.long),
+        }
 
 
 class SFTDataCollator:

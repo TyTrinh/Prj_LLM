@@ -49,7 +49,7 @@ Trong Notebook Kaggle hoặc Colab (chọn GPU T4/P100), chỉ cần chạy 1 ce
 Không cần copy-paste hàng nghìn dòng code vào notebook, bạn có thể:
 1. **Chạy qua Notebook có sẵn:**
    - Pre-training & Đo đạc KV Cache: `notebooks/01_pretrain_base_model.ipynb`
-   - Fine-tuning LoRA SFT & Checkpoint 3A: `notebooks/02_train_sft_lora.ipynb`
+   - Fine-tuning LoRA SFT & Checkpoint 3A: `notebooks/LLM_02_train_sft_lora.ipynb`
 2. **Hoặc gọi trực tiếp qua CLI Script:**
 ```python
 # Pre-training Base Model
