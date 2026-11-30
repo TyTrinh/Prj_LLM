@@ -131,19 +131,19 @@
 ## Giai đoạn 4: Code DPO Loss & Behavior Alignment
 
 - **Xử lý dữ liệu cặp ưu tiên (Preference Dataset)**
-    - [ ]  Tải tập `Anthropic/hh-rlhf` (lấy subset khoảng 10.000–20.000 mẫu chất lượng cao để khớp thời gian chạy GPU miễn phí)
-    - [ ]  Tách dữ liệu thành 3 trường rõ ràng: `prompt`, `chosen` (câu trả lời tốt/an toàn), và `rejected` (câu trả lời xấu/độc hại)
-    - [ ]  Token hóa song song chuỗi `prompt + chosen` và `prompt + rejected`, tạo mask đánh dấu chính xác vị trí bắt đầu của phần phản hồi để tính tổng log-xác suất
+    - [x]  Tải tập `Anthropic/hh-rlhf` (lấy subset khoảng 10.000–20.000 mẫu chất lượng cao để khớp thời gian chạy GPU miễn phí)
+    - [x]  Tách dữ liệu thành 3 trường rõ ràng: `prompt`, `chosen` (câu trả lời tốt/an toàn), và `rejected` (câu trả lời xấu/độc hại)
+    - [x]  Token hóa song song chuỗi `prompt + chosen` và `prompt + rejected`, tạo mask đánh dấu chính xác vị trí bắt đầu của phần phản hồi để tính tổng log-xác suất
 - **Lập trình DPO Loss & Vòng lặp huấn luyện tối ưu VRAM**
-    - [ ]  Viết hàm `get_batch_logps(logits, labels, mask)` tính tổng log-probability $\log P(y \mid x)$ của từng chuỗi phản hồi.
-    - [ ]  ****[CẢI TIẾN 2]**** Triển khai cờ `length_normalization=True` để tránh hiện tượng Length Bias của DPO
-    - [ ]  Tự viết hàm `dpo_loss(policy_chosen_logps, policy_rejected_logps, ref_chosen_logps, ref_rejected_logps, beta=0.1)`
-    - [ ]  **Áp dụng mẹo tiết kiệm 50% VRAM:** Trên cùng 1 mô hình duy nhất đã nạp `sft_lora.pt`:
+    - [x]  Viết hàm `get_batch_logps(logits, labels, mask)` tính tổng log-probability $\log P(y \mid x)$ của từng chuỗi phản hồi.
+    - [x]  ****[CẢI TIẾN 2]**** Triển khai cờ `length_normalization=True` để tránh hiện tượng Length Bias của DPO
+    - [x]  Tự viết hàm `dpo_loss(policy_chosen_logps, policy_rejected_logps, ref_chosen_logps, ref_rejected_logps, beta=0.1)`
+    - [x]  **Áp dụng mẹo tiết kiệm 50% VRAM:** Trên cùng 1 mô hình duy nhất đã nạp `sft_lora.pt`:
         1. Gọi `set_lora_enabled(model, False)` dưới `torch.no_grad()` để lấy `ref_logps` ($\pi_{\text{ref}}$)
         2. Gọi `set_lora_enabled(model, True)` để tính `policy_logps` ($\pi_\theta$) và cập nhật đạo hàm
-    - [ ]  Theo dõi và log metrics: DPO Loss, Implicit Reward Margin $(r_w - r_l)$, Chosen/Rejected Rewards, Win-rate nội bộ
-    - [ ]  Chạy huấn luyện DPO (dùng Learning Rate rất nhỏ, khoảng `1e-5` đến `5e-5` để tránh sập mô hình), lưu checkpoint cuối cùng `dpo_lora.pt`
-    - [ ]  **Chốt Checkpoint 3B:** Xuất 2 biểu đồ: DPO Loss hội tụ và **Implicit Reward Margin**
+    - [x]  Theo dõi và log metrics: DPO Loss, Implicit Reward Margin $(r_w - r_l)$, Chosen/Rejected Rewards, Win-rate nội bộ
+    - [x]  Chạy huấn luyện DPO (dùng Learning Rate rất nhỏ, khoảng `1e-5` đến `5e-5` để tránh sập mô hình), lưu checkpoint cuối cùng `dpo_lora.pt`
+    - [x]  **Chốt Checkpoint 3B:** Xuất 2 biểu đồ: DPO Loss hội tụ và **Implicit Reward Margin**
 
 ## Giai đoạn 5: Guardrails, đánh giá + viết báo cáo
 

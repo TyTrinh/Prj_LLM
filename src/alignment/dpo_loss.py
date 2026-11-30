@@ -30,19 +30,47 @@ def get_batch_logps(
     labels: torch.Tensor,
     response_mask: torch.Tensor,
     average_log_prob: bool = False,
+    is_causal: bool = True,
 ) -> torch.Tensor:
-    """Tính tổng hoặc trung bình log-probability CHỈ trên các token thuộc phần response."""
-    # Logits: [B, T, V], Labels: [B, T], Mask: [B, T]
-    log_probs = F.log_softmax(logits, dim=-1)
-    per_token_logps = torch.gather(log_probs, dim=2, index=labels.unsqueeze(2)).squeeze(2)
-    per_token_logps = per_token_logps * response_mask
+    """
+    Tính tổng hoặc trung bình log-probability trên các token thuộc phần response.
 
-    if average_log_prob:
-        # Cải tiến: Length Normalization
-        token_count = response_mask.sum(dim=-1).clamp(min=1.0)
-        return per_token_logps.sum(dim=-1) / token_count
+    Args:
+        logits: Tensor [B, T, V]
+        labels: Tensor [B, T] (chứa token IDs mục tiêu)
+        response_mask: Tensor [B, T] (1 cho vị trí response, 0 cho vị trí prompt/padding)
+        average_log_prob: Nếu True, chia trung bình theo số token response (Length Normalization).
+        is_causal: Nếu True, thực hiện shift token theo mô hình Causal LM (logits[:, :-1] dự đoán labels[:, 1:]).
+    """
+    if is_causal:
+        # Causal LM: Logits tại t dự đoán token tại t+1
+        shift_logits = logits[:, :-1, :].contiguous()
+        shift_labels = labels[:, 1:].contiguous()
+        shift_mask = response_mask[:, 1:].contiguous()
+
+        log_probs = F.log_softmax(shift_logits, dim=-1)
+        per_token_logps = torch.gather(
+            log_probs, dim=2, index=shift_labels.unsqueeze(2)
+        ).squeeze(2)
+        per_token_logps = per_token_logps * shift_mask
+
+        if average_log_prob:
+            token_count = shift_mask.sum(dim=-1).clamp(min=1.0)
+            return per_token_logps.sum(dim=-1) / token_count
+        else:
+            return per_token_logps.sum(dim=-1)
     else:
-        return per_token_logps.sum(dim=-1)
+        log_probs = F.log_softmax(logits, dim=-1)
+        per_token_logps = torch.gather(
+            log_probs, dim=2, index=labels.unsqueeze(2)
+        ).squeeze(2)
+        per_token_logps = per_token_logps * response_mask
+
+        if average_log_prob:
+            token_count = response_mask.sum(dim=-1).clamp(min=1.0)
+            return per_token_logps.sum(dim=-1) / token_count
+        else:
+            return per_token_logps.sum(dim=-1)
 
 
 def dpo_loss(

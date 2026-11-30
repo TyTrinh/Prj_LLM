@@ -8,7 +8,11 @@ RESPONSIBILITY:
 """
 
 from src.alignment.dpo_loss import dpo_loss, get_batch_logps
-from src.alignment.preference_dataset import PreferenceDataset
+from src.alignment.preference_dataset import (
+    PreferenceDataset,
+    DPODataCollator,
+    parse_hh_rlhf_conversation,
+)
 from src.alignment.sft_dataset import (
     AlpacaSFTDataset,
     SFTDataCollator,
@@ -21,6 +25,8 @@ __all__ = [
     "dpo_loss",
     "get_batch_logps",
     "PreferenceDataset",
+    "DPODataCollator",
+    "parse_hh_rlhf_conversation",
     "AlpacaSFTDataset",
     "SFTDataCollator",
     "compute_sft_loss",
