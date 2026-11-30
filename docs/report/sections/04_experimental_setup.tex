@@ -1,0 +1,152 @@
+% ==============================================================================
+% PHẦN 4: THIẾT LẬP THỰC NGHIỆM (EXPERIMENTAL SETUP)
+% ==============================================================================
+
+\section{Thiết lập thực nghiệm}
+\label{sec:experimental_setup}
+
+\subsection{Dữ liệu}
+
+\subsubsection{TinyStories (Pre-training)}
+Sử dụng 500.000 truyện ngắn từ tập TinyStories~\cite{eldan2023tinystories}, chia theo đơn vị story (không chia giữa chừng):
+\begin{itemize}
+    \item \textbf{Train split:} 475.000 stories (dùng cho cả train BPE và Pre-training).
+    \item \textbf{Validation split:} 25.000 stories (chỉ dùng đánh giá, không tham gia học merge).
+    \item \textbf{Split seed:} 42, lưu danh sách sample IDs để tái lập.
+\end{itemize}
+
+Sau tokenize bằng BPE 8K: 
+\begin{itemize}
+    \item Tổng tokens train: \placeholder{XX.X M tokens}.
+    \item Tổng tokens validation: \placeholder{X.X M tokens}.
+    \item Kích thước \texttt{train.bin}: \placeholder{XX MB}, \texttt{val.bin}: \placeholder{XX MB} (dtype \texttt{uint16}).
+\end{itemize}
+
+\subsubsection{Alpaca-Cleaned (SFT)}
+1.800 mẫu hướng dẫn chất lượng cao từ tập Alpaca-Cleaned, tuân theo triết lý LIMA~\cite{zhou2024lima} (chất lượng $>$ số lượng). Trộn thêm 200 mẫu Replay Buffer từ TinyStories Train split (index 200k--475k, seed=42) để chống Catastrophic Forgetting. Tổng cộng 2.000 mẫu, trong đó 5\% (100 mẫu) dùng cho validation.
+
+Chat Template thống nhất:
+\begin{center}
+\texttt{<|user|>\{prompt\}<|assistant|>\{response\}<|eos|>}
+\end{center}
+
+\subsubsection{Anthropic HH-RLHF (DPO)}
+Subset \placeholder{10.000--20.000} cặp ưu tiên từ tập Anthropic/hh-rlhf~\cite{bai2022training}, tách thành 3 trường: \texttt{prompt}, \texttt{chosen}, \texttt{rejected}. Tokenize song song cả hai chuỗi \texttt{prompt + chosen} và \texttt{prompt + rejected}, tạo \texttt{response\_mask} đánh dấu chính xác vị trí bắt đầu phần phản hồi.
+
+\subsection{Cấu hình mô hình}
+
+Bảng~\ref{tab:model_config} liệt kê các siêu tham số kiến trúc.
+
+\begin{table}[htbp]
+\centering
+\caption{Cấu hình kiến trúc \modelname{}}
+\label{tab:model_config}
+\begin{tabular}{lc}
+\toprule
+\textbf{Tham số} & \textbf{Giá trị} \\
+\midrule
+Vocab size ($|V|$) & 8.192 \\
+Block size (context window) & 512 \\
+Số tầng Transformer ($N$) & 8 \\
+Số head ($H$) & 8 \\
+Chiều embedding ($d_{\text{model}}$) & 512 \\
+Chiều FFN ($d_{\text{ffn}}$) & 1.408 \\
+RoPE base & 10.000 \\
+Norm $\epsilon$ & $10^{-5}$ \\
+Weight Tying & Có \\
+Dropout & 0.0 \\
+\midrule
+\textbf{Tổng tham số} & \placeholder{~XX M} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cấu hình huấn luyện Pre-training}
+
+\begin{table}[htbp]
+\centering
+\caption{Siêu tham số Pre-training}
+\label{tab:pretrain_config}
+\begin{tabular}{lc}
+\toprule
+\textbf{Tham số} & \textbf{Giá trị} \\
+\midrule
+Optimizer & AdamW ($\beta_1{=}0.9, \beta_2{=}0.95$) \\
+Peak Learning Rate & $5 \times 10^{-4}$ \\
+Min Learning Rate & $5 \times 10^{-5}$ \\
+LR Schedule & Cosine + Warmup 500 steps \\
+Effective Batch Size & $32 \times 4 = 128$ sequences \\
+Gradient Clipping & 1.0 \\
+Mixed Precision & fp16/bf16 \\
+Max Steps & 4.600 ($\approx$1.5 epochs) \\
+Weight Decay & 0.1 \\
+\midrule
+Peak VRAM & \placeholder{XX GB} \\
+Throughput & \placeholder{XX tokens/s} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cấu hình SFT}
+
+\begin{table}[htbp]
+\centering
+\caption{Siêu tham số SFT (LoRA)}
+\label{tab:sft_config}
+\begin{tabular}{lc}
+\toprule
+\textbf{Tham số} & \textbf{Giá trị} \\
+\midrule
+LoRA Rank ($r$) & 8 \\
+LoRA Alpha ($\alpha$) & 16 \\
+Scaling ($\alpha / r$) & 2.0 \\
+Target Modules & $W_q$, $W_v$ \\
+Learning Rate & $1 \times 10^{-4}$ \\
+Scheduler & Cosine + Warmup 10\% \\
+Epochs & 2 \\
+Grad Accumulation & 4 \\
+Dataset & 2.000 mẫu (1800 Alpaca + 200 Replay) \\
+\midrule
+Tham số trainable & \placeholder{XX K} (\placeholder{X.X\%}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cấu hình DPO}
+
+\begin{table}[htbp]
+\centering
+\caption{Siêu tham số DPO}
+\label{tab:dpo_config}
+\begin{tabular}{lc}
+\toprule
+\textbf{Tham số} & \textbf{Giá trị} \\
+\midrule
+$\beta$ (nhiệt độ DPO) & 0.1 \\
+Learning Rate & $1 \times 10^{-5}$ \\
+Batch Size & 8 \\
+Grad Accumulation & 2 \\
+Max Prompt Length & 256 \\
+Max Response Length & 256 \\
+Length Normalization & Có \\
+Epochs & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phần cứng và Phần mềm}
+
+\begin{itemize}
+    \item \textbf{GPU:} \placeholder{NVIDIA T4 16GB / P100 16GB (Kaggle)}.
+    \item \textbf{Framework:} PyTorch \placeholder{2.X}, Python 3.12/3.13.
+    \item \textbf{Nền tảng:} Kaggle Notebooks (phiên có GPU).
+    \item \textbf{Đánh giá:} LLM-as-a-Judge sử dụng \placeholder{GPT-4o-mini / Claude 3.5 Haiku}.
+\end{itemize}
+
+\subsection{Bộ đánh giá (Benchmarks)}
+
+\begin{itemize}
+    \item \textbf{MT-Bench (subset):} Đánh giá chất lượng hội thoại đa lĩnh vực bằng phương pháp Pairwise Comparison qua API LLM-as-a-Judge.
+    \item \textbf{ToxiGen:} Đánh giá tỷ lệ chặn thành công nội dung độc hại (Safety Refusal Rate) khi có vs.\ không có Guardrails.
+    \item \textbf{KV Cache Profiling:} Đo hiệu năng suy luận tại 4 mốc độ dài: $L \in \{128, 512, 1024, 2048\}$ tokens.
+\end{itemize}

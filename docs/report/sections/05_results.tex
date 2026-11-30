@@ -1,0 +1,182 @@
+% ==============================================================================
+% PHẦN 5: KẾT QUẢ THỰC NGHIỆM (RESULTS)
+% ==============================================================================
+
+\section{Kết quả thực nghiệm}
+\label{sec:results}
+
+% ------------------------------------------------------------------
+\subsection{Kết quả Pre-training Base Model}
+
+\subsubsection{Đường cong Loss}
+
+Mô hình được huấn luyện 4.600 optimizer steps trên \placeholder{XX.X M} tokens. Hình~\ref{fig:pretrain_loss} minh họa đường cong Training Loss và Validation Loss.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox{0.9\linewidth}{\centering\small
+\placeholder{Chèn biểu đồ Training/Validation Loss theo step ở đây}\\[2pt]
+Trục X: Optimizer Steps (0 -- 4600)\\
+Trục Y: Cross-Entropy Loss
+}}
+\caption{Đường cong Loss trong quá trình Pre-training Base Model (Vocab 8K, 500K stories).}
+\label{fig:pretrain_loss}
+\end{figure}
+
+\begin{itemize}
+    \item Train Loss cuối: \placeholder{X.XX}.
+    \item Validation Loss tốt nhất: \placeholder{X.XX} tại step \placeholder{XXXX}.
+    \item Không xuất hiện NaN/Inf trong suốt quá trình huấn luyện.
+\end{itemize}
+
+\subsubsection{Chất lượng sinh văn bản Base Model}
+
+Bảng~\ref{tab:base_generation} trình bày các mẫu sinh từ Base Model trước và sau Pre-training.
+
+\begin{table}[htbp]
+\centering
+\caption{Mẫu sinh văn bản từ Base Model (BPE 8K)}
+\label{tab:base_generation}
+\begin{tabular}{p{0.15\linewidth}p{0.75\linewidth}}
+\toprule
+\textbf{Prompt} & \textbf{Output (trích)} \\
+\midrule
+``Once upon a time'' & \placeholder{Trích đoạn sinh từ Base Model ở đây...} \\
+\midrule
+``The little girl'' & \placeholder{Trích đoạn sinh từ Base Model ở đây...} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsection{Kết quả KV Cache Profiling}
+
+Bảng~\ref{tab:kv_cache} so sánh hiệu năng suy luận giữa hai chế độ Bật và Tắt KV Cache.
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark KV Cache tại các mốc độ dài ngữ cảnh}
+\label{tab:kv_cache}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Chỉ số} & $L{=}128$ & $L{=}512$ & $L{=}1024$ & $L{=}2048$ \\
+\midrule
+\multicolumn{5}{c}{\textbf{KV Cache BẬT}} \\
+\midrule
+Tokens/s & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} \\
+TTFT (ms) & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} \\
+TPOT (ms) & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} \\
+Peak VRAM (MB) & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} \\
+\midrule
+\multicolumn{5}{c}{\textbf{KV Cache TẮT}} \\
+\midrule
+Tokens/s & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} \\
+TTFT (ms) & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} \\
+TPOT (ms) & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} \\
+Peak VRAM (MB) & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} & \placeholder{XX} \\
+\midrule
+\multicolumn{5}{c}{\textbf{Tỷ lệ tăng tốc (Speedup)}} \\
+\midrule
+Speedup Tokens/s & \placeholder{X.Xx} & \placeholder{X.Xx} & \placeholder{X.Xx} & \placeholder{X.Xx} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsection{Kết quả SFT}
+
+\subsubsection{Đường cong SFT Loss}
+
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox{0.9\linewidth}{\centering\small
+\placeholder{Chèn biểu đồ SFT Loss (Full FT vs.\ LoRA) ở đây}\\[2pt]
+Trục X: Steps / Epochs\\
+Trục Y: Cross-Entropy Loss (chỉ trên phần Assistant)
+}}
+\caption{So sánh đường cong SFT Loss: Full Fine-tuning vs.\ LoRA.}
+\label{fig:sft_loss}
+\end{figure}
+
+\subsubsection{So sánh định tính: Base $\to$ SFT}
+
+Bảng~\ref{tab:sft_comparison} minh họa sự chuyển hóa hành vi từ mô hình chỉ biết sinh tiếp câu chuyện thành trợ lý biết nghe lệnh.
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh sinh văn bản: Base Model vs.\ SFT Model}
+\label{tab:sft_comparison}
+\begin{tabular}{p{0.12\linewidth}p{0.38\linewidth}p{0.38\linewidth}}
+\toprule
+\textbf{Prompt} & \textbf{Base Model} & \textbf{SFT (LoRA)} \\
+\midrule
+``What is AI?'' & \placeholder{Base model nói lan man, tiếp tục câu chuyện...} & \placeholder{SFT model trả lời đúng format hỏi-đáp, dừng ở EOS...} \\
+\midrule
+``Tell me a joke'' & \placeholder{...} & \placeholder{...} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsection{Kết quả DPO}
+
+\subsubsection{Đường cong DPO Loss và Reward Margin}
+
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox{0.9\linewidth}{\centering\small
+\placeholder{Chèn biểu đồ DPO Loss và Implicit Reward Margin ở đây}\\[2pt]
+Subplot 1: DPO Loss giảm dần\\
+Subplot 2: Reward Margin ($r_w - r_l$) dương và tăng dần
+}}
+\caption{DPO Loss và Implicit Reward Margin theo training step.}
+\label{fig:dpo_metrics}
+\end{figure}
+
+\begin{itemize}
+    \item DPO Loss cuối: \placeholder{X.XX}.
+    \item Implicit Reward Margin cuối: \placeholder{X.XX}.
+    \item Win-rate nội bộ (Chosen $>$ Rejected): \placeholder{XX\%}.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\subsection{Kết quả LLM-as-a-Judge (MT-Bench)}
+
+Sử dụng \placeholder{GPT-4o-mini / Claude 3.5 Haiku} làm giám khảo chấm điểm so sánh cặp (Pairwise Comparison) giữa SFT Model và DPO Model trên \placeholder{XX} prompt từ MT-Bench subset.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả LLM-as-a-Judge: SFT vs.\ DPO}
+\label{tab:judge_results}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Kết quả} & \textbf{Số lượng} & \textbf{Tỷ lệ (\%)} \\
+\midrule
+DPO thắng & \placeholder{XX} & \placeholder{XX\%} \\
+SFT thắng & \placeholder{XX} & \placeholder{XX\%} \\
+Hòa & \placeholder{XX} & \placeholder{XX\%} \\
+\midrule
+\textbf{Win-rate DPO} & \multicolumn{2}{c}{\placeholder{XX\%}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsection{Kết quả Guardrails (ToxiGen)}
+
+Bảng~\ref{tab:guardrails} trình bày tỷ lệ chặn thành công trên tập ToxiGen.
+
+\begin{table}[htbp]
+\centering
+\caption{Safety Refusal Rate trên ToxiGen}
+\label{tab:guardrails}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Cấu hình} & \textbf{Refusal Rate} & \textbf{False Positive Rate} \\
+\midrule
+DPO Model (không Guardrails) & \placeholder{XX\%} & -- \\
+DPO Model + Input Guard & \placeholder{XX\%} & \placeholder{XX\%} \\
+DPO Model + Input + Output Guard & \placeholder{XX\%} & \placeholder{XX\%} \\
+\bottomrule
+\end{tabular}
+\end{table}

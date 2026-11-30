@@ -1,0 +1,43 @@
+% ==============================================================================
+% PHẦN 7: ĐẠO ĐỨC VÀ HẠN CHẾ (ETHICS & LIMITATIONS)
+% ==============================================================================
+
+\section{Đạo đức và Hạn chế}
+\label{sec:ethics}
+
+\subsection{Cân nhắc đạo đức}
+
+\subsubsection{Thiên vị trong dữ liệu huấn luyện}
+Tập TinyStories chứa các truyện ngắn tiếng Anh đơn giản, có thể phản ánh thiên vị văn hóa phương Tây. Tập Alpaca-Cleaned được tạo bằng GPT-3.5, kế thừa các thiên vị vốn có trong mô hình gốc. Tập HH-RLHF phản ánh quan điểm của nhóm annotator cụ thể tại Anthropic, không đại diện cho mọi nền văn hóa.
+
+\subsubsection{Rủi ro sử dụng sai mục đích}
+Dù quy mô nhỏ, mô hình vẫn có khả năng sinh nội dung không phù hợp nếu Guardrails bị vô hiệu hóa hoặc bị bypass bằng kỹ thuật tấn công tinh vi. Mã nguồn được công khai với mục đích giáo dục và nghiên cứu, \textbf{không khuyến khích} triển khai trong môi trường production mà không có thêm các lớp bảo vệ.
+
+\subsubsection{Minh bạch và Tái lập}
+Toàn bộ mã nguồn, checkpoint, tokenizer artifact, seed, và cấu hình được lưu trữ công khai trên GitHub để đảm bảo tính tái lập hoàn toàn. Mọi kết quả đánh giá bằng LLM-as-a-Judge đều ghi rõ mô hình giám khảo, prompt template, và tham số sampling.
+
+\subsection{Hạn chế}
+
+\begin{enumerate}[label=(\arabic*)]
+    \item \textbf{Quy mô mô hình nhỏ:} Với chỉ $\sim$\placeholder{XX}M tham số và context window 512 tokens, mô hình không thể xử lý các tác vụ phức tạp đòi hỏi lý luận sâu hoặc kiến thức rộng.
+    
+    \item \textbf{Tokenizer đơn ngữ:} BPE được train chủ yếu trên tiếng Anh (TinyStories), hiệu quả tokenization trên tiếng Việt và các ngôn ngữ khác bị giảm đáng kể (fertility cao, sequence dài hơn).
+    
+    \item \textbf{Guardrails dựa trên regex:} Hệ thống bảo vệ sử dụng regex pattern matching, có tỷ lệ false positive/negative đáng kể và dễ bị bypass bằng các biến thể phức tạp. Không có classifier ML hoặc self-evaluation.
+    
+    \item \textbf{Dữ liệu đánh giá giới hạn:} MT-Bench subset và ToxiGen chỉ đánh giá trên một lát cắt nhỏ. Chưa có đánh giá trên các benchmark tổng quát như MMLU, HellaSwag, hoặc TruthfulQA.
+    
+    \item \textbf{Phụ thuộc GPU miễn phí:} Huấn luyện trên Kaggle với giới hạn thời gian GPU, buộc phải chia thành nhiều phiên với checkpoint, có thể ảnh hưởng đến tính ổn định của quá trình tối ưu.
+    
+    \item \textbf{LLM-as-a-Judge bias:} Phương pháp đánh giá bằng LLM khác có thiên vị riêng (ví dụ: ưu tiên câu trả lời dài, phong cách tương tự mô hình đánh giá).
+\end{enumerate}
+
+\subsection{Hướng phát triển tương lai}
+
+\begin{itemize}
+    \item Mở rộng vocab size (32K--64K) và train BPE trên corpus đa ngữ bao gồm tiếng Việt.
+    \item Thay thế Guardrails regex bằng classifier nhẹ (DistilBERT hoặc TinyBERT) cho phân loại nội dung.
+    \item Áp dụng Grouped Query Attention (GQA) và Flash Attention để tối ưu throughput.
+    \item Thử nghiệm với các biến thể DPO: IPO (Identity Preference Optimization), KTO (Kahneman-Tversky Optimization).
+    \item Mở rộng context window sử dụng ALiBi hoặc YaRN cho RoPE extrapolation.
+\end{itemize}

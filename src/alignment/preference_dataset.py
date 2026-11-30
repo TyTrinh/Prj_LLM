@@ -141,19 +141,11 @@ class DPODataCollator:
         total_len = len(prompt_ids) + len(response_ids)
         if total_len > self.max_seq_len:
             # Preserve the rightmost part of the prompt (most recent context) and the full response.
-            # Ensure we keep at least 16 tokens for the response as before.
-            max_p_len = max(16, self.max_seq_len - len(response_ids))
-            # Truncate from the left of the prompt to keep the tail.
-            if len(prompt_ids) > max_p_len:
-                prompt_ids = prompt_ids[-max_p_len:]
-            remaining_resp = self.max_seq_len - len(prompt_ids)
-            if len(response_ids) > remaining_resp:
-                response_ids = response_ids[: remaining_resp - 1] + [self.eos_id]
-
             # Dành ít nhất 16 tokens cho response
             max_p_len = max(16, self.max_seq_len - len(response_ids))
+            # Truncate from the left of the prompt to keep the tail (bảo tồn <|assistant|>).
             if len(prompt_ids) > max_p_len:
-                prompt_ids = prompt_ids[:max_p_len]
+                prompt_ids = prompt_ids[-max_p_len:]
             remaining_resp = self.max_seq_len - len(prompt_ids)
             if len(response_ids) > remaining_resp:
                 response_ids = response_ids[: remaining_resp - 1] + [self.eos_id]

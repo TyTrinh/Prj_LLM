@@ -76,8 +76,8 @@ def parse_args():
     parser.add_argument(
         "--length_norm",
         action="store_true",
-        default=True,
-        help="Kích hoạt Length Normalization chống Length Bias",
+        default=False,
+        help="Kích hoạt Length Normalization (mặc định False theo chuẩn DPO)",
     )
     parser.add_argument(
         "--lr",
@@ -130,7 +130,15 @@ def load_model_and_lora(
     vocab_size: int,
     device: str,
 ) -> GPTModel:
-    """Khởi tạo GPTModel, load trọng số Base và inject LoRA adapter."""
+    """
+    Khởi tạo mô hình DPO chuẩn:
+    1. Nạp Base Model + SFT LoRA weights.
+    2. Gập vĩnh viễn SFT weights vào Base Model (merge_and_unload).
+       Lúc này Base Layer trở thành Standalone SFT Model (W_SFT).
+    3. Tiêm adapter LoRA mới dành riêng cho DPO (B=0).
+    4. Khi LoRAManager.set_lora_enabled(model, False): trả về chính xác Reference SFT Model!
+    5. Khi LoRAManager.set_lora_enabled(model, True): cập nhật Policy Model.
+    """
     ckpt = torch.load(base_model_path, map_location="cpu", weights_only=False)
     if isinstance(ckpt, dict) and "model_state_dict" in ckpt:
         state_dict = ckpt["model_state_dict"]
@@ -154,6 +162,7 @@ def load_model_and_lora(
     model = GPTModel(config).to(device)
     model.load_state_dict(state_dict, strict=True)
 
+    # Bước 1 & 2: Nạp SFT LoRA và gập vĩnh viễn vào model để tạo Reference SFT Model thực thụ
     LoRAManager.inject_lora(
         model,
         r=8,
@@ -161,8 +170,18 @@ def load_model_and_lora(
         lora_dropout=0.0,
         target_modules=["q_proj", "v_proj"],
     )
-
     LoRAManager.load_lora_weights(model, sft_lora_path, strict=True)
+    LoRAManager.merge_and_unload(model)
+    print("✅ Đã gập vĩnh viễn SFT LoRA vào Base Model -> Tạo Reference Model W_SFT chuẩn 100%!")
+
+    # Bước 3: Tiêm bộ LoRA Adapter hoàn toàn mới dành riêng cho DPO (khởi tạo B=0)
+    LoRAManager.inject_lora(
+        model,
+        r=8,
+        lora_alpha=16.0,
+        lora_dropout=0.0,
+        target_modules=["q_proj", "v_proj"],
+    )
     LoRAManager.freeze_base_model(model)
     return model
 

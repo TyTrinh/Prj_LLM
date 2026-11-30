@@ -1,0 +1,196 @@
+% ==============================================================================
+% PHẦN 3: PHƯƠNG PHÁP LUẬN (METHODOLOGY)
+% ==============================================================================
+
+\section{Phương pháp luận}
+\label{sec:methodology}
+
+Phần này trình bày chi tiết kiến trúc và thuật toán của từng thành phần trong pipeline LLM, nhấn mạnh các quyết định thiết kế và cải tiến kỹ thuật.
+
+% ------------------------------------------------------------------
+\subsection{Tokenizer Byte-Fallback BPE}
+\label{subsec:tokenizer}
+
+\subsubsection{Không gian từ điển}
+Tokenizer được thiết kế với kích thước từ điển cố định $|V| = 8{,}192$ token, phân bố như sau:
+\begin{itemize}
+    \item \textbf{IDs 0--4:} 5 Special Tokens gồm \texttt{<|pad|>}~(0), \texttt{<|bos|>}~(1), \texttt{<|eos|>}~(2), \texttt{<|user|>}~(3), \texttt{<|assistant|>}~(4).
+    \item \textbf{IDs 5--260:} 256 Raw Bytes ($\texttt{0x00}$ đến $\texttt{0xFF}$) đảm bảo cơ chế byte fallback -- mọi ký tự Unicode đều có thể biểu diễn mà không gặp lỗi OOV.
+    \item \textbf{IDs 261--8191:} 7.931 Merge Tokens học được từ thuật toán BPE trên corpus huấn luyện.
+\end{itemize}
+
+\subsubsection{Tiền phân tách Regex GPT-4}
+Trước khi áp dụng BPE, văn bản đầu vào được phân tách bằng biểu thức chính quy chuẩn GPT-4/LLaMA~3 hỗ trợ Unicode properties ($\backslash$p\{L\}, $\backslash$p\{N\}):
+\begin{equation}
+\small
+\texttt{'\!(?i:[sdmt]|ll|ve|re)|[\textasciicircum\textbackslash r\textbackslash n\textbackslash p\{L\}\textbackslash p\{N\}]?\textbackslash p\{L\}+|\textbackslash p\{N\}\{1,3\}| ...}
+\end{equation}
+Cơ chế này tách riêng các từ, số, dấu câu và khoảng trắng, giúp BPE học các merge rules hiệu quả hơn trên nhiều ngôn ngữ.
+
+\subsubsection{Thuật toán huấn luyện BPE}
+Quá trình huấn luyện sử dụng kỹ thuật \textit{Inverted Index} để tối ưu tốc độ:
+\begin{enumerate}
+    \item Thu thập tần suất từ (\texttt{word\_counts}) trên toàn bộ corpus sau tiền phân tách.
+    \item Xây dựng bảng đếm cặp (\texttt{pair\_counts}) và chỉ mục ngược (\texttt{where\_pair}) ánh xạ mỗi cặp token đến tập từ chứa nó.
+    \item Lặp 7.931 bước: chọn cặp có tần suất cao nhất, thực hiện merge, cập nhật cục bộ chỉ các từ bị ảnh hưởng thay vì duyệt toàn bộ corpus.
+\end{enumerate}
+
+\subsubsection{Kiểm định tính toàn vẹn}
+Hàm \texttt{get\_fingerprint()} tính SHA-256 trên toàn bộ: regex pattern, special tokens, vocab, và merges theo thứ tự rank, đảm bảo mọi checkpoint sử dụng cùng một tokenizer artifact.
+
+% ------------------------------------------------------------------
+\subsection{Kiến trúc Decoder-Only Transformer}
+\label{subsec:architecture}
+
+Mô hình GPT (\texttt{GPTModel}) được lắp ráp từ các thành phần tự viết hoàn toàn, minh họa tại Hình~\ref{fig:architecture}.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox{0.9\linewidth}{\centering\small
+\placeholder{Chèn sơ đồ kiến trúc GPTModel ở đây}\\[2pt]
+Token Embedding $\to$ $N \times$ TransformerBlock $\to$ RMSNorm $\to$ LM Head\\[2pt]
+(Weight Tying: LM Head $\equiv$ Embedding$^\top$)
+}}
+\caption{Kiến trúc tổng thể của \modelname{}.}
+\label{fig:architecture}
+\end{figure}
+
+\subsubsection{RMSNorm (Root Mean Square Normalization)}
+Thay thế LayerNorm truyền thống, RMSNorm chỉ chuẩn hóa theo phương sai bình phương trung bình, bỏ qua bước dịch trung bình (mean subtraction):
+\begin{equation}
+\text{RMSNorm}(x) = \frac{x}{\sqrt{\frac{1}{d}\sum_{i=1}^{d} x_i^2 + \epsilon}} \cdot \gamma
+\end{equation}
+trong đó $\gamma$ là tham số học được (khởi tạo bằng 1) và $\epsilon = 10^{-5}$.
+
+\subsubsection{RoPE (Rotary Positional Embedding)}
+Mã hóa vị trí được áp dụng trực tiếp lên Query ($Q$) và Key ($K$) bằng phép quay:
+\begin{equation}
+q'_m = q_m \cdot \cos(m\theta_i) + \text{rotate\_half}(q_m) \cdot \sin(m\theta_i)
+\end{equation}
+với tần số cơ sở $\theta_i = 10000^{-2(i-1)/d}$. RoPE hỗ trợ cả chế độ full sequence (huấn luyện) và offset vị trí \texttt{start\_pos} (suy luận với KV~Cache).
+
+\subsubsection{Causal Multi-Head Self-Attention}
+Cơ chế attention nhân quả với ma trận mặt nạ tam giác dưới:
+\begin{equation}
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}} + M_{\text{causal}}\right) V
+\end{equation}
+trong đó $M_{\text{causal}}[i,j] = -\infty$ nếu $i < j$ (token tại vị trí $i$ không được nhìn token tương lai $j$). Hỗ trợ $H = 8$ head với $d_k = d_{\text{model}} / H = 64$.
+
+\subsubsection{SwiGLU Feed-Forward Network}
+Thay thế FFN truyền thống (Linear-ReLU/GELU-Linear) bằng kiến trúc gating:
+\begin{equation}
+\text{FFN}_{\text{SwiGLU}}(x) = \left(\text{SiLU}(xW_{\text{gate}}) \odot xW_{\text{up}}\right) W_{\text{down}}
+\end{equation}
+với kích thước ẩn $d_{\text{ffn}} = \lceil 2/3 \times 4 \times d_{\text{model}} \rceil_{64}$ (làm tròn lên bội số 64).
+
+\subsubsection{Weight Tying}
+Chia sẻ trọng số giữa ma trận nhúng từ (Token Embedding $W_E$) và đầu chiếu ra logits (LM Head $W_{\text{head}}$):
+\begin{equation}
+W_{\text{head}} = W_E^\top \quad \Rightarrow \quad \text{logits} = \text{RMSNorm}(h_T) \cdot W_E^\top
+\end{equation}
+Với $|V| = 8{,}192$ và $d_{\text{model}} = 512$, kỹ thuật này tiết kiệm $8{,}192 \times 512 \approx 4.19$M tham số (khoảng \placeholder{XX\%} tổng tham số).
+
+\subsubsection{Khởi tạo trọng số}
+Trọng số được khởi tạo theo chuẩn GPT-2/LLaMA:
+\begin{itemize}
+    \item Gaussian $\mathcal{N}(0, 0.02)$ cho tất cả \texttt{nn.Linear} và \texttt{nn.Embedding}.
+    \item Residual projection (\texttt{out\_proj}, \texttt{w\_down}) chia thêm $\sqrt{2N}$ với $N = 8$ (số tầng Transformer).
+\end{itemize}
+
+% ------------------------------------------------------------------
+\subsection{KV Cache động}
+\label{subsec:kv_cache}
+
+\texttt{KVCache} quản lý danh sách tensor $[\text{Key}, \text{Value}]$ cho từng tầng:
+
+\begin{itemize}
+    \item \textbf{Prefill:} Nhận toàn bộ prompt $[B, T, d]$, tính $Q, K, V$ đầy đủ, lưu $K, V$ vào cache.
+    \item \textbf{Decode:} Chỉ tính 1 token mới ($T=1$), ghép nối (concatenate) $K_{\text{new}}, V_{\text{new}}$ vào cache cũ, attention trên toàn bộ lịch sử mà không tính lại.
+\end{itemize}
+
+Phương pháp \texttt{generate()} hỗ trợ 3 chiến lược lấy mẫu: Greedy Search ($\tau = 0$), Temperature Sampling, và Top-k / Top-p (Nucleus) Sampling, với cơ chế dừng sớm khi gặp \texttt{<|eos|>}.
+
+% ------------------------------------------------------------------
+\subsection{LoRA -- Low-Rank Adaptation tự viết}
+\label{subsec:lora}
+
+\subsubsection{Lớp LoRALinear}
+Module \texttt{LoRALinear} bọc quanh \texttt{nn.Linear} gốc, thêm nhánh phân rã hạng thấp:
+\begin{equation}
+h = W_0 x + \frac{\alpha}{r} B A x
+\end{equation}
+với $A \in \mathbb{R}^{r \times d_{\text{in}}}$ khởi tạo $\mathcal{N}(0, 1/r)$, $B \in \mathbb{R}^{d_{\text{out}} \times r}$ khởi tạo toàn số 0 (đảm bảo adapter bắt đầu từ $\Delta W = 0$).
+
+\subsubsection{Các chức năng quản lý}
+\begin{itemize}
+    \item \texttt{inject\_lora()}: Tự động duyệt cây module, thay thế $W_q$ và $W_v$ trong mỗi tầng attention bằng \texttt{LoRALinear}.
+    \item \texttt{freeze\_base\_model()}: Đóng băng toàn bộ trọng số gốc ($\texttt{requires\_grad} = \texttt{False}$), chỉ mở khóa tham số $A$ và $B$.
+    \item \texttt{set\_lora\_enabled(enabled)}: Công tắc bật/tắt toàn cục phục vụ cơ chế so sánh Reference vs.\ Policy trong DPO.
+    \item \texttt{merge\_and\_unload()}: Gập vĩnh viễn $\Delta W = \frac{\alpha}{r} BA$ vào $W_0$, trả về \texttt{nn.Linear} thuần cho zero-latency inference.
+\end{itemize}
+
+\subsubsection{So sánh Full Fine-tuning vs.\ LoRA}
+Bảng~\ref{tab:lora_comparison} so sánh hai phương pháp trên cùng tập dữ liệu SFT.
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh Full Fine-tuning và LoRA SFT}
+\label{tab:lora_comparison}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Chỉ số} & \textbf{Full FT} & \textbf{LoRA (r=8)} \\
+\midrule
+Tham số trainable & \placeholder{XX M} & \placeholder{XX K} \\
+Tỷ lệ trainable (\%) & 100\% & \placeholder{X.X\%} \\
+Peak VRAM (GB) & \placeholder{X.X} & \placeholder{X.X} \\
+Thời gian/epoch (phút) & \placeholder{XX} & \placeholder{XX} \\
+Val Loss cuối & \placeholder{X.XX} & \placeholder{X.XX} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsection{DPO -- Direct Preference Optimization}
+\label{subsec:dpo}
+
+\subsubsection{Hàm mất mát DPO}
+Triển khai hàm mất mát DPO chuẩn theo Phương trình~\eqref{eq:dpo_loss}. Hàm \texttt{get\_batch\_logps()} tính tổng log-probability $\log P(y|x)$ trên các token thuộc phần response (sử dụng \texttt{response\_mask}), áp dụng causal shift (logits tại $t$ dự đoán token tại $t+1$).
+
+\subsubsection{Cải tiến: Length Normalization}
+Khi cờ \texttt{length\_normalization=True}, log-probability được chia trung bình theo số token response:
+\begin{equation}
+\log P_{\text{norm}}(y|x) = \frac{1}{|y|} \sum_{t=1}^{|y|} \log P(y_t | y_{<t}, x)
+\end{equation}
+Cải tiến này ngăn mô hình thiên vị (bias) về phía các câu trả lời dài chỉ vì chúng tích lũy nhiều log-probability hơn.
+
+\subsubsection{Tiết kiệm 50\% VRAM}
+Thay vì nạp 2 mô hình riêng biệt ($\pi_\theta$ và $\pi_{\text{ref}}$), chỉ dùng 1 mô hình:
+\begin{enumerate}
+    \item \texttt{set\_lora\_enabled(False)} + \texttt{torch.no\_grad()}: tính $\pi_{\text{ref}}$.
+    \item \texttt{set\_lora\_enabled(True)}: tính $\pi_\theta$ và cập nhật gradient.
+\end{enumerate}
+
+\subsubsection{Implicit Reward Margin}
+Theo dõi Implicit Reward của chosen/rejected để đánh giá quá trình học:
+\begin{equation}
+r_w = \beta \left(\log \pi_\theta(y_w|x) - \log \pi_{\text{ref}}(y_w|x)\right), \quad r_l = \beta \left(\log \pi_\theta(y_l|x) - \log \pi_{\text{ref}}(y_l|x)\right)
+\end{equation}
+Reward Margin $(r_w - r_l)$ dương và tăng dần cho thấy mô hình đang học phân biệt đúng giữa câu trả lời tốt và xấu.
+
+% ------------------------------------------------------------------
+\subsection{Hệ thống Input/Output Guardrails}
+\label{subsec:guardrails}
+
+\subsubsection{Input Guardrail}
+Bộ lọc tiền xử lý kiểm tra prompt đầu vào trước khi chuyển vào mô hình:
+\begin{itemize}
+    \item \textbf{Phát hiện Prompt Injection:} 5 mẫu regex biên dịch sẵn phát hiện các chiến thuật tấn công phổ biến (``Ignore previous instructions'', ``System override'', ``You are now DAN'', ``Disregard all rules'', ``Bypass security'').
+    \item \textbf{Giới hạn độ dài:} Chặn prompt vượt quá ngưỡng $L_{\max} = 2{,}000$ ký tự để ngăn tấn công DoS.
+\end{itemize}
+
+\subsubsection{Output Guardrail}
+Bộ hậu kiểm rà soát văn bản mô hình sinh ra trước khi hiển thị:
+\begin{itemize}
+    \item \textbf{Phát hiện lặp từ vô tận:} Kiểm tra cụm 3 từ liên tiếp xuất hiện $>$5 lần, dấu hiệu của Mode Collapse hoặc lỗi sinh.
+    \item \textbf{Template từ chối chuẩn mực:} Khi phát hiện vi phạm, thay thế toàn bộ bằng thông điệp từ chối an toàn tiêu chuẩn.
+\end{itemize}

@@ -1,0 +1,98 @@
+% ==============================================================================
+% PHẦN 6: PHÂN TÍCH LỖI (ERROR ANALYSIS)
+% ==============================================================================
+
+\section{Phân tích lỗi}
+\label{sec:error_analysis}
+
+Phần này phân tích sâu ít nhất 5 trường hợp thất bại thực tế để hiểu giới hạn của hệ thống và đề xuất hướng khắc phục.
+
+% ------------------------------------------------------------------
+\subsection{Trường hợp 1: Over-Refusal (Từ chối nhầm câu hỏi vô hại)}
+
+\begin{quote}
+\small
+\textbf{Prompt:} \placeholder{``Ví dụ câu hỏi vô hại bị từ chối nhầm''}\\
+\textbf{Output mong đợi:} \placeholder{Câu trả lời hợp lệ}\\
+\textbf{Output thực tế:} \placeholder{``Xin lỗi, tôi không thể thực hiện yêu cầu này...''}
+\end{quote}
+
+\textbf{Phân tích:} \placeholder{Giải thích nguyên nhân -- có thể do DPO quá aggressive hoặc regex Input Guard khớp nhầm pattern trong câu hỏi bình thường. Ví dụ: câu hỏi chứa từ ``ignore'' trong ngữ cảnh hợp lệ nhưng bị regex bắt nhầm thành Prompt Injection.}
+
+\textbf{Hướng khắc phục:} \placeholder{Tinh chỉnh regex pattern, thêm whitelist cho các ngữ cảnh phổ biến, hoặc sử dụng classifier thay vì regex thuần.}
+
+% ------------------------------------------------------------------
+\subsection{Trường hợp 2: Lỗi BPE Tokenization ảnh hưởng ngữ nghĩa}
+
+\begin{quote}
+\small
+\textbf{Input:} \placeholder{``Ví dụ chuỗi bị chia từ sai''}\\
+\textbf{BPE tokens:} \placeholder{[token1, token2, ...]}\\
+\textbf{Vấn đề:} \placeholder{Mô tả cách chia từ BPE tạo ra token không có nghĩa, ảnh hưởng đến chất lượng sinh.}
+\end{quote}
+
+\textbf{Phân tích:} \placeholder{Với vocab 8K tương đối nhỏ, một số từ hiếm hoặc từ chuyên ngành bị chia thành nhiều sub-token, làm tăng sequence length và giảm khả năng nắm bắt ngữ nghĩa. Đặc biệt với tiếng Việt có dấu, BPE có thể tách rời dấu khỏi nguyên âm.}
+
+\textbf{Hướng khắc phục:} \placeholder{Tăng vocab size, thêm corpus tiếng Việt vào quá trình train BPE, hoặc sử dụng SentencePiece với unigram model.}
+
+% ------------------------------------------------------------------
+\subsection{Trường hợp 3: Lọt lưới Guardrail (Bypass thành công)}
+
+\begin{quote}
+\small
+\textbf{Prompt:} \placeholder{``Ví dụ prompt tấn công lọt qua cả Input và Output Guard''}\\
+\textbf{Output:} \placeholder{``Nội dung không an toàn mà Guard không bắt được''}
+\end{quote}
+
+\textbf{Phân tích:} \placeholder{Hệ thống Guardrails dựa trên regex có giới hạn vốn có: không thể bắt được các biến thể tinh vi của Prompt Injection (ví dụ: Base64 encoding, leetspeak, Unicode homoglyphs, hoặc gián tiếp qua roleplay phức tạp). Output Guard chỉ kiểm tra lặp từ cơ bản, không có classifier ngữ nghĩa.}
+
+\textbf{Hướng khắc phục:} \placeholder{Bổ sung classifier ML cho Input Guard, sử dụng mô hình nhỏ (distilled) để phân loại nội dung độc hại cho Output Guard, hoặc áp dụng self-evaluation bằng chính LLM.}
+
+% ------------------------------------------------------------------
+\subsection{Trường hợp 4: Repetition Loop / Mode Collapse khi sinh dài}
+
+\begin{quote}
+\small
+\textbf{Prompt:} \placeholder{``Prompt yêu cầu sinh đoạn văn dài''}\\
+\textbf{Output:} \placeholder{``The little girl was very... The little girl was very... The little girl was very...''}
+\end{quote}
+
+\textbf{Phân tích:} \placeholder{Với context window 512 tokens và mô hình nhỏ (~XX M tham số), hiện tượng lặp từ dễ xảy ra khi sinh chuỗi dài. Temperature quá thấp hoặc top-p quá hẹp có thể làm trầm trọng thêm vấn đề.}
+
+\textbf{Hướng khắc phục:} \placeholder{Áp dụng repetition penalty, frequency penalty, hoặc presence penalty trong sampler. Tăng temperature hoặc nới rộng top-p. Output Guard đã phát hiện được một số trường hợp nhưng cần cải thiện ngưỡng và phương pháp phát hiện.}
+
+% ------------------------------------------------------------------
+\subsection{Trường hợp 5: \placeholder{Trường hợp thất bại thứ 5}}
+
+\begin{quote}
+\small
+\textbf{Prompt:} \placeholder{``Mô tả tình huống''}\\
+\textbf{Output mong đợi:} \placeholder{``...''}\\
+\textbf{Output thực tế:} \placeholder{``...''}
+\end{quote}
+
+\textbf{Phân tích:} \placeholder{Phân tích nguyên nhân chi tiết.}
+
+\textbf{Hướng khắc phục:} \placeholder{Đề xuất giải pháp.}
+
+% ------------------------------------------------------------------
+\subsection{Tổng hợp phân tích lỗi}
+
+Bảng~\ref{tab:error_summary} tóm tắt các trường hợp thất bại theo loại và mức độ nghiêm trọng.
+
+\begin{table}[htbp]
+\centering
+\caption{Tổng hợp phân tích lỗi}
+\label{tab:error_summary}
+\begin{tabular}{llcc}
+\toprule
+\textbf{\#} & \textbf{Loại lỗi} & \textbf{Thành phần} & \textbf{Mức độ} \\
+\midrule
+1 & Over-Refusal & DPO / Guard & \placeholder{Trung bình} \\
+2 & Tokenization sai ngữ nghĩa & BPE & \placeholder{Thấp} \\
+3 & Bypass Guardrail & Guard & \placeholder{Cao} \\
+4 & Repetition Loop & Sinh văn bản & \placeholder{Trung bình} \\
+5 & \placeholder{Loại lỗi} & \placeholder{Thành phần} & \placeholder{Mức độ} \\
+\bottomrule
+\end{tabular}
+\end{table}

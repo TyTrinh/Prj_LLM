@@ -104,6 +104,14 @@ class InferenceEngine:
 
         # Chỉ lấy phần token mới sinh ra
         gen_tokens = out_tensor[0, prompt_len:].tolist()
+
+        # Cắt bỏ token dừng EOS_ID nếu xuất hiện để text sau decode được sạch sẽ
+        if self.tokenizer is not None:
+            eos_id = getattr(self.tokenizer, "eos_token_id", EOS_ID)
+            if eos_id in gen_tokens:
+                eos_idx = gen_tokens.index(eos_id)
+                gen_tokens = gen_tokens[:eos_idx]
+
         gen_text = self.tokenizer.decode(gen_tokens)
 
         # 4. Bước Output Guardrail

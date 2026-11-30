@@ -1,0 +1,35 @@
+% ==============================================================================
+% PHẦN 2: CÁC CÔNG TRÌNH LIÊN QUAN (RELATED WORK)
+% ==============================================================================
+
+\section{Các công trình liên quan}
+\label{sec:related_work}
+
+\subsection{Tokenizer và Byte-Pair Encoding}
+
+Thuật toán BPE được Sennrich et~al.~\cite{sennrich2016neural} giới thiệu lần đầu cho dịch máy thần kinh, sau đó trở thành nền tảng cho hầu hết các tokenizer hiện đại. SentencePiece~\cite{kudo2018sentencepiece} mở rộng BPE với cơ chế xử lý Unicode trực tiếp. Các mô hình GPT-4 và LLaMA~3 sử dụng biến thể Byte-Fallback BPE với regex tiền phân tách phức tạp để xử lý linh hoạt nhiều ngôn ngữ, đảm bảo không có token OOV nhờ fallback về 256 raw bytes.
+
+\subsection{Kiến trúc Transformer}
+
+Kiến trúc Transformer gốc~\cite{vaswani2017attention} sử dụng Encoder-Decoder. GPT~\cite{radford2018improving} tiên phong áp dụng kiến trúc Decoder-Only cho sinh ngôn ngữ. Các cải tiến quan trọng bao gồm: Pre-Norm (đặt LayerNorm trước sublayer thay vì sau, giúp ổn định gradient cho mô hình sâu), RMSNorm~\cite{zhang2019root} (thay thế LayerNorm với chi phí tính toán thấp hơn), RoPE~\cite{su2024roformer} (mã hóa vị trí tương đối bằng phép quay, ngoại suy tốt hơn sinusoidal), SwiGLU~\cite{shazeer2020glu} (kết hợp gating mechanism với SiLU activation, cải thiện chất lượng so với ReLU/GELU truyền thống), và Weight Tying~\cite{press2017using} (chia sẻ trọng số giữa embedding và output projection, tiết kiệm đáng kể tham số cho mô hình nhỏ).
+
+\subsection{KV Cache}
+
+KV Cache là kỹ thuật tối ưu hóa suy luận tự hồi quy bằng cách lưu trữ các tensor Key và Value đã tính từ các bước trước, tránh tính toán lặp lại. Kỹ thuật này giảm độ phức tạp từ $O(T^2)$ xuống $O(T)$ cho mỗi token mới sinh ra~\cite{pope2023efficiently}.
+
+\subsection{LoRA -- Low-Rank Adaptation}
+
+Hu et~al.~\cite{hu2022lora} đề xuất LoRA, phương pháp tinh chỉnh hiệu quả tham số (PEFT) bằng cách đóng băng trọng số gốc $W_0$ và chỉ cập nhật hai ma trận hạng thấp $A \in \mathbb{R}^{r \times d_{\text{in}}}$ và $B \in \mathbb{R}^{d_{\text{out}} \times r}$. Đầu ra được tính theo công thức $h = W_0 x + \frac{\alpha}{r} B A x$, giảm tới $>$97\% tham số cần huấn luyện trong khi duy trì chất lượng tương đương full fine-tuning.
+
+\subsection{DPO -- Direct Preference Optimization}
+
+Rafailov et~al.~\cite{rafailov2023direct} đề xuất DPO như một phương pháp thay thế RLHF (Reinforcement Learning from Human Feedback)~\cite{ouyang2022training}. DPO loại bỏ nhu cầu huấn luyện riêng một Reward Model bằng cách tối ưu trực tiếp chính sách ngôn ngữ theo dữ liệu ưu tiên, với hàm mất mát:
+\begin{equation}
+\label{eq:dpo_loss}
+\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)} \right) \right]
+\end{equation}
+trong đó $y_w$ là câu trả lời được ưu tiên (chosen), $y_l$ là câu trả lời bị loại (rejected), $\pi_\theta$ là chính sách đang tối ưu, $\pi_{\text{ref}}$ là chính sách tham chiếu (mô hình SFT), và $\beta$ là tham số nhiệt độ.
+
+\subsection{Guardrails và An toàn AI}
+
+Hệ thống guardrails~\cite{rebedea2023nemo} bảo vệ LLM khỏi các cuộc tấn công Prompt Injection~\cite{perez2022ignore}, Jailbreak, và sinh nội dung độc hại. Các phương pháp phổ biến bao gồm bộ lọc regex cho đầu vào, kiểm tra danh sách từ cấm cho đầu ra, phát hiện lặp từ vô tận, và sử dụng chính mô hình để tự đánh giá an toàn.

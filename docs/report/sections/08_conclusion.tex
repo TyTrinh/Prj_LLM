@@ -1,0 +1,24 @@
+% ==============================================================================
+% PHẦN 8: KẾT LUẬN (CONCLUSION)
+% ==============================================================================
+
+\section{Kết luận}
+\label{sec:conclusion}
+
+Báo cáo này đã trình bày toàn bộ quy trình xây dựng một pipeline LLM hoàn chỉnh từ số 0 bằng PyTorch thuần, bao gồm 5 giai đoạn chính:
+
+\begin{enumerate}[label=(\arabic*)]
+    \item \textbf{Tokenizer BPE:} Triển khai thành công thuật toán Byte-Fallback BPE với 8.192 token, regex tiền phân tách chuẩn GPT-4, cơ chế byte fallback đảm bảo không OOV, và hàm băm SHA-256 kiểm định toàn vẹn.
+    
+    \item \textbf{Kiến trúc Transformer:} Lập trình từ số 0 mô hình Decoder-Only với \placeholder{~XX M} tham số, tích hợp RMSNorm, RoPE, SwiGLU, Weight Tying, và KV~Cache động. Benchmark KV~Cache cho thấy tốc độ sinh tăng \placeholder{X.Xx} lần tại $L=2048$.
+    
+    \item \textbf{LoRA SFT:} Module LoRA tự viết chỉ cập nhật \placeholder{X.X\%} tham số ($W_q$, $W_v$), đạt Val Loss \placeholder{X.XX}, biến Base Model từ chỉ biết sinh tiếp câu chuyện thành trợ lý biết nghe lệnh và dừng ở \texttt{<|eos|>}.
+    
+    \item \textbf{DPO:} Triển khai DPO Loss với cải tiến Length Normalization và mẹo tiết kiệm 50\% VRAM. Mô hình sau DPO đạt Win-rate \placeholder{XX\%} so với SFT trên MT-Bench (đánh giá bởi LLM-as-a-Judge).
+    
+    \item \textbf{Guardrails:} Hệ thống hai đầu Input/Output đạt Safety Refusal Rate \placeholder{XX\%} trên ToxiGen, với chi phí thời gian suy luận không đáng kể.
+\end{enumerate}
+
+Toàn bộ hệ thống chứng minh rằng có thể xây dựng và hiểu sâu từng thành phần cốt lõi của LLM hiện đại mà không phụ thuộc vào các framework có sẵn. Các cải tiến kỹ thuật (Weight Tying, Length Normalization, VRAM optimization) mang lại giá trị thực tiễn rõ rệt cho môi trường tài nguyên hạn chế.
+
+Mã nguồn hoàn chỉnh được công khai tại: \placeholder{\url{https://github.com/username/Prj\_LLM}}.

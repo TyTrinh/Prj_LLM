@@ -1,0 +1,32 @@
+% ==============================================================================
+% PHẦN 1: GIỚI THIỆU (INTRODUCTION)
+% ==============================================================================
+
+\section{Giới thiệu}
+\label{sec:introduction}
+
+\subsection{Bối cảnh và Động lực}
+
+Các mô hình ngôn ngữ lớn (Large Language Models -- LLMs) đã tạo ra bước ngoặt trong lĩnh vực Xử lý Ngôn ngữ Tự nhiên (NLP), từ GPT-3~\cite{brown2020language} đến LLaMA~\cite{touvron2023llama} và Gemini~\cite{team2023gemini}. Tuy nhiên, phần lớn các nghiên cứu và ứng dụng hiện nay đều sử dụng các framework có sẵn như Hugging~Face Transformers hoặc DeepSpeed, khiến người dùng thiếu hiểu biết sâu về cơ chế hoạt động nội tại của LLM.
+
+Báo cáo này trình bày quy trình xây dựng \textbf{hoàn toàn từ số 0} (\textit{from scratch}) một pipeline LLM đầy đủ bằng PyTorch thuần, bao gồm: Tokenizer, Kiến trúc Transformer, cơ chế tinh chỉnh LoRA, thuật toán căn chỉnh DPO, và hệ thống rào chắn an toàn Guardrails. Mục tiêu không phải cạnh tranh với các mô hình quy mô lớn, mà là \textbf{chứng minh sự hiểu biết thấu đáo} từng thành phần cốt lõi của một hệ thống LLM hiện đại.
+
+\subsection{Các đóng góp chính}
+
+Các đóng góp chính của nghiên cứu bao gồm:
+
+\begin{enumerate}[label=(\arabic*)]
+    \item \textbf{Tokenizer Byte-Fallback BPE tự viết:} Triển khai thuật toán BPE với 8.192 token, sử dụng regex tiền phân tách chuẩn GPT-4, cơ chế byte fallback đảm bảo không bao giờ gặp token OOV (Out-of-Vocabulary), và hàm băm SHA-256 để kiểm định tính toàn vẹn artifact.
+    
+    \item \textbf{Kiến trúc Decoder-Only Transformer hiện đại:} Lập trình từ số 0 bao gồm RMSNorm (Pre-Norm), RoPE (Rotary Positional Embedding), SwiGLU FFN, Weight Tying ($W_{\text{head}} = W_E^\top$), và KV~Cache động hỗ trợ cả hai chế độ Prefill và Decode.
+    
+    \item \textbf{Module LoRA tự viết:} Triển khai đầy đủ lớp \texttt{LoRALinear} với khả năng inject, freeze, bật/tắt, merge/unmerge, và \texttt{merge\_and\_unload()} cho zero-latency inference.
+    
+    \item \textbf{DPO Loss tự triển khai:} Viết hàm mất mát DPO chuẩn~\cite{rafailov2023direct} với cải tiến Length Normalization chống thiên vị câu trả lời dài, và mẹo tiết kiệm 50\% VRAM bằng cách tận dụng công tắc bật/tắt LoRA trên cùng một mô hình.
+    
+    \item \textbf{Hệ thống Guardrails hai đầu:} Input Guardrail phát hiện Prompt Injection/Jailbreak bằng regex, Output Guardrail phát hiện suy sụp lặp từ vô tận (Repetition Loop) và nội dung vi phạm đạo đức.
+\end{enumerate}
+
+\subsection{Cấu trúc báo cáo}
+
+Phần~\ref{sec:related_work} tổng hợp các công trình liên quan. Phần~\ref{sec:methodology} trình bày chi tiết phương pháp luận. Phần~\ref{sec:experimental_setup} mô tả thiết lập thực nghiệm. Phần~\ref{sec:results} phân tích kết quả. Phần~\ref{sec:error_analysis} tiến hành phân tích lỗi. Phần~\ref{sec:ethics} thảo luận đạo đức và hạn chế. Phần~\ref{sec:conclusion} kết luận và đề xuất hướng phát triển.

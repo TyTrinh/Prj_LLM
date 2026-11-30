@@ -1,0 +1,91 @@
+% ==============================================================================
+% BÁO CÁO KHOA HỌC - CHUẨN IEEE
+% Dự án: Xây dựng Mô hình Ngôn ngữ Lớn từ Số 0
+% Tác giả: [Trần Thị Tuyết Trinh]
+% Trường: Đại học Bách khoa - Đại học Đà Nẵng (DUT)
+% ==============================================================================
+\documentclass[conference]{IEEEtran}
+
+% ============================
+% PACKAGES
+% ============================
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+
+% ============================
+% LỆNH TÙY CHỈNH
+% ============================
+% Đánh dấu các vị trí chưa có số liệu bằng màu đỏ
+\newcommand{\placeholder}[1]{\textcolor{red}{\textbf{[#1]}}}
+% Shortcut cho tên mô hình
+\newcommand{\modelname}{TinyLLM}
+
+% ============================
+% CẤU HÌNH LISTINGS (CODE)
+% ============================
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  language=Python,
+  keywordstyle=\color{blue},
+  commentstyle=\color{green!60!black},
+  stringstyle=\color{orange},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=2em,
+}
+
+% ============================
+% THÔNG TIN BÀI BÁO
+% ============================
+\title{Xây dựng Mô hình Ngôn ngữ Lớn từ Số 0: \\
+Tokenizer BPE, Kiến trúc Transformer, LoRA, DPO \\
+và Hệ thống Guardrails An toàn}
+
+\author{
+\IEEEauthorblockN{Trần Thị Tuyết Trinh}
+\IEEEauthorblockA{
+Đại học Bách khoa -- Đại học Đà Nẵng (DUT) \\
+Email: 102240282@sv1.dut.udn.vn}
+}
+
+\begin{document}
+
+\maketitle
+
+% ============================
+% CÁC PHẦN NỘI DUNG (mỗi mục 1 file riêng)
+% ============================
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methodology}
+\input{sections/04_experimental_setup}
+\input{sections/05_results}
+\input{sections/06_error_analysis}
+\input{sections/07_ethics_limitations}
+\input{sections/08_conclusion}
+
+% ============================
+% TÀI LIỆU THAM KHẢO
+% ============================
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
