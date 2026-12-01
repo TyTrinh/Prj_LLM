@@ -26,7 +26,10 @@ Hu et~al.~\cite{hu2022lora} đề xuất LoRA, phương pháp tinh chỉnh hiệ
 Rafailov et~al.~\cite{rafailov2023direct} đề xuất DPO như một phương pháp thay thế RLHF (Reinforcement Learning from Human Feedback)~\cite{ouyang2022training}. DPO loại bỏ nhu cầu huấn luyện riêng một Reward Model bằng cách tối ưu trực tiếp chính sách ngôn ngữ theo dữ liệu ưu tiên, với hàm mất mát:
 \begin{equation}
 \label{eq:dpo_loss}
-\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)} \right) \right]
+\begin{aligned}
+\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l)} \Biggl[ \log \sigma \Biggl( &\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} \\
+&- \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)} \Biggr) \Biggr]
+\end{aligned}
 \end{equation}
 trong đó $y_w$ là câu trả lời được ưu tiên (chosen), $y_l$ là câu trả lời bị loại (rejected), $\pi_\theta$ là chính sách đang tối ưu, $\pi_{\text{ref}}$ là chính sách tham chiếu (mô hình SFT), và $\beta$ là tham số nhiệt độ.
 

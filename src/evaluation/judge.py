@@ -14,6 +14,7 @@ RESPONSIBILITY:
 
 import json
 import os
+import time
 from typing import Dict, Any, List, Optional
 
 from src.config import EvalConfig
@@ -64,16 +65,27 @@ class PairwiseJudge:
             f"[Model B Response]:\n{resp_b}"
         )
 
-        completion = client.chat.completions.create(
-            model=self.model_name,
-            messages=[
-                {"role": "system", "content": system_msg},
-                {"role": "user", "content": user_msg},
-            ],
-            temperature=0.0,
-            response_format={"type": "json_object"},
-        )
-        return json.loads(completion.choices[0].message.content)
+        max_retries = 5
+        for attempt in range(max_retries):
+            try:
+                completion = client.chat.completions.create(
+                    model=self.model_name,
+                    messages=[
+                        {"role": "system", "content": system_msg},
+                        {"role": "user", "content": user_msg},
+                    ],
+                    temperature=0.0,
+                    response_format={"type": "json_object"},
+                )
+                return json.loads(completion.choices[0].message.content)
+            except Exception as e:
+                err_str = str(e)
+                if ("503" in err_str or "429" in err_str or "UNAVAILABLE" in err_str) and attempt < max_retries - 1:
+                    wait_sec = 2 ** (attempt + 1)
+                    print(f"[Judge Retry {attempt + 1}/{max_retries}] Temporary error ({err_str[:60]}...), retrying in {wait_sec}s...")
+                    time.sleep(wait_sec)
+                else:
+                    raise
 
     def evaluate_pair(
         self, prompt: str, resp_a: str, resp_b: str, name_a: str = "Model A", name_b: str = "Model B"
