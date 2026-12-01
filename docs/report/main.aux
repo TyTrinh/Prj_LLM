@@ -106,43 +106,51 @@
 \newlabel{tab:base_generation}{{VI}{5}{Mẫu sinh văn bản từ Base Model (BPE 8K)}{table.caption.8}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Kết quả KV Cache Profiling}{5}{subsection.5.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Kết quả SFT}{5}{subsection.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-C}1}Đường cong SFT Loss}{5}{figure.caption.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-C}1}Đường cong SFT Loss}{5}{figure.caption.11}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-C}2}So sánh định tính: Base $\to $ SFT}{5}{subsubsection.5.3.2}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Benchmark KV Cache tại các mốc độ dài ngữ cảnh}}{5}{table.caption.9}\protected@file@percent }
 \newlabel{tab:kv_cache}{{VII}{5}{Benchmark KV Cache tại các mốc độ dài ngữ cảnh}{table.caption.9}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces So sánh đường cong SFT Loss: Full Fine-tuning vs.\ LoRA.}}{5}{figure.caption.10}\protected@file@percent }
-\newlabel{fig:sft_loss}{{3}{5}{So sánh đường cong SFT Loss: Full Fine-tuning vs.\ LoRA}{figure.caption.10}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Kết quả DPO}{5}{subsection.5.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces DPO Loss và Implicit Reward Margin theo training step.}}{5}{figure.caption.12}\protected@file@percent }
-\newlabel{fig:dpo_metrics}{{4}{5}{DPO Loss và Implicit Reward Margin theo training step}{figure.caption.12}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-D}1}Đường cong DPO Loss và Reward Margin}{5}{figure.caption.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}Kết quả LLM-as-a-Judge (MT-Bench)}{5}{subsection.5.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Kết quả Guardrails (ToxiGen)}{5}{subsection.5.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces So sánh sinh văn bản: Base Model vs.\ SFT Model}}{5}{table.caption.11}\protected@file@percent }
-\newlabel{tab:sft_comparison}{{VIII}{5}{So sánh sinh văn bản: Base Model vs.\ SFT Model}{table.caption.11}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces Kết quả LLM-as-a-Judge: SFT vs.\ DPO}}{6}{table.caption.13}\protected@file@percent }
-\newlabel{tab:judge_results}{{IX}{6}{Kết quả LLM-as-a-Judge: SFT vs.\ DPO}{table.caption.13}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {X}{\ignorespaces Safety Refusal Rate trên ToxiGen}}{6}{table.caption.14}\protected@file@percent }
-\newlabel{tab:guardrails}{{X}{6}{Safety Refusal Rate trên ToxiGen}{table.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Đo đạc hiệu năng suy luận: Bật vs.\ Tắt KV~Cache theo độ dài ngữ cảnh $L$.}}{5}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:kv_cache}{{3}{5}{Đo đạc hiệu năng suy luận: Bật vs.\ Tắt KV~Cache theo độ dài ngữ cảnh $L$}{figure.caption.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces So sánh đường cong SFT Loss: Full Fine-tuning vs.\ LoRA.}}{5}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:sft_loss}{{4}{5}{So sánh đường cong SFT Loss: Full Fine-tuning vs.\ LoRA}{figure.caption.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces So sánh sinh văn bản: Base Model vs.\ SFT Model}}{6}{table.caption.12}\protected@file@percent }
+\newlabel{tab:sft_comparison}{{VIII}{6}{So sánh sinh văn bản: Base Model vs.\ SFT Model}{table.caption.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Kết quả DPO}{6}{subsection.5.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces DPO Loss và Implicit Reward Margin theo training step.}}{6}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:dpo_metrics}{{5}{6}{DPO Loss và Implicit Reward Margin theo training step}{figure.caption.13}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-D}1}Đường cong DPO Loss và Reward Margin}{6}{figure.caption.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}Kết quả LLM-as-a-Judge (MT-Bench)}{6}{subsection.5.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces Kết quả LLM-as-a-Judge: SFT vs.\ DPO}}{6}{table.caption.14}\protected@file@percent }
+\newlabel{tab:judge_results}{{IX}{6}{Kết quả LLM-as-a-Judge: SFT vs.\ DPO}{table.caption.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Kết quả Guardrails (ToxiGen)}{6}{subsection.5.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {X}{\ignorespaces Safety Refusal Rate trên ToxiGen}}{6}{table.caption.15}\protected@file@percent }
+\newlabel{tab:guardrails}{{X}{6}{Safety Refusal Rate trên ToxiGen}{table.caption.15}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VI}Phân tích lỗi}{6}{section.6}\protected@file@percent }
 \newlabel{sec:error_analysis}{{VI}{6}{Phân tích lỗi}{section.6}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Trường hợp 1: Over-Refusal (Từ chối nhầm câu hỏi vô hại)}{6}{subsection.6.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Trường hợp 2: Lỗi BPE Tokenization ảnh hưởng ngữ nghĩa}{6}{subsection.6.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Trường hợp 3: Lọt lưới Guardrail (Bypass thành công)}{6}{subsection.6.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Trường hợp 4: Repetition Loop / Mode Collapse khi sinh dài}{6}{subsection.6.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Trường hợp 5: \textcolor {red}{\textbf  {[Trường hợp thất bại thứ 5]}}}{6}{subsection.6.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-F}}Tổng hợp phân tích lỗi}{6}{subsection.6.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {XI}{\ignorespaces Tổng hợp phân tích lỗi}}{6}{table.caption.15}\protected@file@percent }
-\newlabel{tab:error_summary}{{XI}{6}{Tổng hợp phân tích lỗi}{table.caption.15}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {VII}Đạo đức và Hạn chế}{6}{section.7}\protected@file@percent }
-\newlabel{sec:ethics}{{VII}{6}{Đạo đức và Hạn chế}{section.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-A}}Cân nhắc đạo đức}{6}{subsection.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {VII-A}1}Thiên vị trong dữ liệu huấn luyện}{6}{subsubsection.7.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {VII-A}2}Rủi ro sử dụng sai mục đích}{6}{subsubsection.7.1.2}\protected@file@percent }
 \bibstyle{IEEEtran}
 \bibdata{references}
 \bibcite{brown2020language}{1}
 \bibcite{touvron2023llama}{2}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Trường hợp 5: \textcolor {red}{\textbf  {[Trường hợp thất bại thứ 5]}}}{7}{subsection.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-F}}Tổng hợp phân tích lỗi}{7}{subsection.6.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {XI}{\ignorespaces Tổng hợp phân tích lỗi}}{7}{table.caption.16}\protected@file@percent }
+\newlabel{tab:error_summary}{{XI}{7}{Tổng hợp phân tích lỗi}{table.caption.16}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Đạo đức và Hạn chế}{7}{section.7}\protected@file@percent }
+\newlabel{sec:ethics}{{VII}{7}{Đạo đức và Hạn chế}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-A}}Cân nhắc đạo đức}{7}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {VII-A}1}Thiên vị trong dữ liệu huấn luyện}{7}{subsubsection.7.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {VII-A}2}Rủi ro sử dụng sai mục đích}{7}{subsubsection.7.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {VII-A}3}Minh bạch và Tái lập}{7}{subsubsection.7.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-B}}Hạn chế}{7}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-C}}Hướng phát triển tương lai}{7}{subsection.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Kết luận}{7}{section.8}\protected@file@percent }
+\newlabel{sec:conclusion}{{VIII}{7}{Kết luận}{section.8}{}}
+\@writefile{toc}{\contentsline {section}{References}{7}{section*.17}\protected@file@percent }
 \bibcite{team2023gemini}{3}
 \bibcite{rafailov2023direct}{4}
 \bibcite{sennrich2016neural}{5}
@@ -156,12 +164,6 @@
 \bibcite{pope2023efficiently}{13}
 \bibcite{hu2022lora}{14}
 \bibcite{ouyang2022training}{15}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {VII-A}3}Minh bạch và Tái lập}{7}{subsubsection.7.1.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-B}}Hạn chế}{7}{subsection.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-C}}Hướng phát triển tương lai}{7}{subsection.7.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {VIII}Kết luận}{7}{section.8}\protected@file@percent }
-\newlabel{sec:conclusion}{{VIII}{7}{Kết luận}{section.8}{}}
-\@writefile{toc}{\contentsline {section}{References}{7}{section*.16}\protected@file@percent }
 \bibcite{rebedea2023nemo}{16}
 \bibcite{perez2022ignore}{17}
 \bibcite{eldan2023tinystories}{18}

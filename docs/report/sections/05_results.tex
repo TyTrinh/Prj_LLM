@@ -82,6 +82,13 @@ Speedup Tokens/s & 1.24x & 2.01x & 4.76x & 64.15x \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{../figures/kv_cache_benchmark.png}
+\caption{Đo đạc hiệu năng suy luận: Bật vs.\ Tắt KV~Cache theo độ dài ngữ cảnh $L$.}
+\label{fig:kv_cache}
+\end{figure}
+
 % ------------------------------------------------------------------
 \subsection{Kết quả SFT}
 
@@ -89,11 +96,7 @@ Speedup Tokens/s & 1.24x & 2.01x & 4.76x & 64.15x \\
 
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering\small
-\placeholder{Chèn biểu đồ SFT Loss (Full FT vs.\ LoRA) ở đây}\\[2pt]
-Trục X: Steps / Epochs\\
-Trục Y: Cross-Entropy Loss (chỉ trên phần Assistant)
-}}
+\includegraphics[width=0.88\linewidth]{../figures/sft_loss_curve.png}
 \caption{So sánh đường cong SFT Loss: Full Fine-tuning vs.\ LoRA.}
 \label{fig:sft_loss}
 \end{figure}
@@ -124,11 +127,7 @@ Bảng~\ref{tab:sft_comparison} minh họa sự chuyển hóa hành vi từ mô 
 
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering\small
-\placeholder{Chèn biểu đồ DPO Loss và Implicit Reward Margin ở đây}\\[2pt]
-Subplot 1: DPO Loss giảm dần\\
-Subplot 2: Reward Margin ($r_w - r_l$) dương và tăng dần
-}}
+\includegraphics[width=0.88\linewidth]{../figures/dpo_loss_and_margin.png}
 \caption{DPO Loss và Implicit Reward Margin theo training step.}
 \label{fig:dpo_metrics}
 \end{figure}

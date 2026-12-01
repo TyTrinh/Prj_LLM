@@ -95,6 +95,9 @@ class EvalConfig:
     openai_api_key: Optional[str] = field(
         default_factory=lambda: os.environ.get("OPENAI_API_KEY", "")
     )
+    api_base_url: Optional[str] = field(
+        default_factory=lambda: os.environ.get("OPENAI_BASE_URL", None)
+    )
     max_new_tokens: int = 128
     temperature: float = 0.7
     top_k: int = 40
