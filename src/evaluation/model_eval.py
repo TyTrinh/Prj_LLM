@@ -30,13 +30,19 @@ def format_prompt(prompt: str) -> str:
     return f"<|user|>\n{prompt}\n<|assistant|>\n"
 
 
-def load_three_models(device: str = "cpu") -> Tuple[BytePairTokenizer, GPTModel, GPTModel, GPTModel]:
+def load_three_models(
+    device: str = "cpu",
+    tokenizer_dir: str = "checkpoints/Tokenizer",
+    base_ckpt: str = "checkpoints/KV Cache & Pre-training/base_model.pt",
+    sft_lora_ckpt: str = "checkpoints/LoRA & SFT/sft_lora.pt",
+    dpo_lora_ckpt: str = "checkpoints/DPO/dpo_lora.pt",
+) -> Tuple[BytePairTokenizer, GPTModel, GPTModel, GPTModel]:
     """Nạp Tokenizer, Base Model, SFT Model, và DPO Model."""
     tokenizer = BytePairTokenizer()
-    tokenizer.load("checkpoints/Tokenizer")
+    tokenizer.load(tokenizer_dir)
 
     cfg = ModelConfig()
-    base_state = torch.load("checkpoints/KV Cache & Pre-training/base_model.pt", map_location=device)
+    base_state = torch.load(base_ckpt, map_location=device)
 
     base_model = GPTModel(cfg)
     base_model.load_state_dict(base_state)
@@ -45,13 +51,13 @@ def load_three_models(device: str = "cpu") -> Tuple[BytePairTokenizer, GPTModel,
     sft_model = GPTModel(cfg)
     sft_model.load_state_dict(base_state)
     LoRAManager.inject_lora(sft_model, r=8, lora_alpha=16.0, target_modules=["q_proj", "v_proj"])
-    LoRAManager.load_lora_weights(sft_model, "checkpoints/LoRA & SFT/sft_lora.pt")
+    LoRAManager.load_lora_weights(sft_model, sft_lora_ckpt)
     sft_model.to(device).eval()
 
     dpo_model = GPTModel(cfg)
     dpo_model.load_state_dict(base_state)
     LoRAManager.inject_lora(dpo_model, r=8, lora_alpha=16.0, target_modules=["q_proj", "v_proj"])
-    LoRAManager.load_lora_weights(dpo_model, "checkpoints/DPO/dpo_lora.pt")
+    LoRAManager.load_lora_weights(dpo_model, dpo_lora_ckpt)
     dpo_model.to(device).eval()
 
     return tokenizer, base_model, sft_model, dpo_model
@@ -90,12 +96,22 @@ def run_model_evaluation(
     eval_cfg: EvalConfig = EvalConfig(),
     device: str = "cpu",
     output_path: str = "results/raw_generations.jsonl",
+    tokenizer_dir: str = "checkpoints/Tokenizer",
+    base_ckpt: str = "checkpoints/KV Cache & Pre-training/base_model.pt",
+    sft_lora_ckpt: str = "checkpoints/LoRA & SFT/sft_lora.pt",
+    dpo_lora_ckpt: str = "checkpoints/DPO/dpo_lora.pt",
 ) -> List[Dict[str, Any]]:
     """Chạy 3 checkpoint trên cùng bộ dữ liệu và lưu kết quả sinh thô."""
     set_seed(eval_cfg.seed)
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
-    tokenizer, base_model, sft_model, dpo_model = load_three_models(device=device)
+    tokenizer, base_model, sft_model, dpo_model = load_three_models(
+        device=device,
+        tokenizer_dir=tokenizer_dir,
+        base_ckpt=base_ckpt,
+        sft_lora_ckpt=sft_lora_ckpt,
+        dpo_lora_ckpt=dpo_lora_ckpt,
+    )
     results: List[Dict[str, Any]] = []
 
     with open(output_path, "w", encoding="utf-8") as f:
