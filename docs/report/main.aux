@@ -1,6 +1,7 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\providecommand*\HyPL@Entry[1]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
 \citation{brown2020language}
 \citation{touvron2023llama}
 \citation{team2023gemini}
@@ -13,7 +14,6 @@
 \citation{su2024roformer}
 \citation{shazeer2020glu}
 \citation{press2017using}
-\HyPL@Entry{0<</S/D>>}
 \@writefile{toc}{\contentsline {section}{\numberline {I}Giới thiệu}{1}{section.1}\protected@file@percent }
 \newlabel{sec:introduction}{{I}{1}{Giới thiệu}{section.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {I-A}}Bối cảnh và Động lực}{1}{subsection.1.1}\protected@file@percent }
@@ -22,13 +22,13 @@
 \@writefile{toc}{\contentsline {section}{\numberline {II}Các công trình liên quan}{1}{section.2}\protected@file@percent }
 \newlabel{sec:related_work}{{II}{1}{Các công trình liên quan}{section.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Tokenizer và Byte-Pair Encoding}{1}{subsection.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Kiến trúc Transformer}{1}{subsection.2.2}\protected@file@percent }
 \citation{pope2023efficiently}
 \citation{hu2022lora}
 \citation{rafailov2023direct}
 \citation{ouyang2022training}
 \citation{rebedea2023nemo}
 \citation{perez2022ignore}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Kiến trúc Transformer}{2}{subsection.2.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}KV Cache}{2}{subsection.2.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}LoRA -- Low-Rank Adaptation}{2}{subsection.2.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-E}}DPO -- Direct Preference Optimization}{2}{subsection.2.5}\protected@file@percent }
@@ -44,11 +44,11 @@
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-A}4}Kiểm định tính toàn vẹn}{2}{subsubsection.3.1.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Kiến trúc Decoder-Only Transformer}{2}{subsection.3.2}\protected@file@percent }
 \newlabel{subsec:architecture}{{\mbox  {III-B}}{2}{Kiến trúc Decoder-Only Transformer}{subsection.3.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Kiến trúc tổng thể của TinyLLM{}.}}{2}{figure.caption.1}\protected@file@percent }
-\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{fig:architecture}{{1}{2}{Kiến trúc tổng thể của \modelname {}}{figure.caption.1}{}}
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-B}1}RMSNorm (Root Mean Square Normalization)}{2}{subsubsection.3.2.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-B}2}RoPE (Rotary Positional Embedding)}{2}{subsubsection.3.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Kiến trúc tổng thể của TinyLLM{} (29.89M tham số).}}{3}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:architecture}{{1}{3}{Kiến trúc tổng thể của \modelname {} (29.89M tham số)}{figure.caption.1}{}}
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-B}3}Causal Multi-Head Self-Attention}{3}{subsubsection.3.2.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-B}4}SwiGLU Feed-Forward Network}{3}{subsubsection.3.2.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-B}5}Weight Tying}{3}{subsubsection.3.2.5}\protected@file@percent }
@@ -67,10 +67,10 @@
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-E}1}Hàm mất mát DPO}{3}{subsubsection.3.5.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-E}2}Cải tiến: Length Normalization}{3}{subsubsection.3.5.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-E}3}Tiết kiệm 50\% VRAM}{3}{subsubsection.3.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-E}4}Implicit Reward Margin}{3}{subsubsection.3.5.4}\protected@file@percent }
 \citation{eldan2023tinystories}
 \citation{zhou2024lima}
 \citation{bai2022training}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-E}4}Implicit Reward Margin}{4}{subsubsection.3.5.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-F}}Hệ thống Input/Output Guardrails}{4}{subsection.3.6}\protected@file@percent }
 \newlabel{subsec:guardrails}{{\mbox  {III-F}}{4}{Hệ thống Input/Output Guardrails}{subsection.3.6}{}}
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-F}1}Input Guardrail}{4}{subsubsection.3.6.1}\protected@file@percent }
@@ -79,67 +79,56 @@
 \newlabel{sec:experimental_setup}{{IV}{4}{Thiết lập thực nghiệm}{section.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Dữ liệu}{4}{subsection.4.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-A}1}TinyStories (Pre-training)}{4}{subsubsection.4.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-A}2}Alpaca-Cleaned (SFT)}{4}{subsubsection.4.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-A}2}Databricks-Dolly-15k (SFT)}{4}{subsubsection.4.1.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-A}3}Anthropic HH-RLHF (DPO)}{4}{subsubsection.4.1.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Cấu hình mô hình}{4}{subsection.4.2}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Cấu hình kiến trúc TinyLLM{}}}{4}{table.caption.3}\protected@file@percent }
 \newlabel{tab:model_config}{{II}{4}{Cấu hình kiến trúc \modelname {}}{table.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Cấu hình huấn luyện Pre-training}{4}{subsection.4.3}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Siêu tham số Pre-training}}{4}{table.caption.4}\protected@file@percent }
 \newlabel{tab:pretrain_config}{{III}{4}{Siêu tham số Pre-training}{table.caption.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Cấu hình SFT}{4}{subsection.4.4}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Siêu tham số SFT (LoRA)}}{4}{table.caption.5}\protected@file@percent }
 \newlabel{tab:sft_config}{{IV}{4}{Siêu tham số SFT (LoRA)}{table.caption.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Siêu tham số DPO}}{4}{table.caption.6}\protected@file@percent }
-\newlabel{tab:dpo_config}{{V}{4}{Siêu tham số DPO}{table.caption.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Cấu hình huấn luyện Pre-training}{5}{subsection.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Cấu hình SFT}{5}{subsection.4.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}Cấu hình DPO}{5}{subsection.4.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-F}}Phần cứng và Phần mềm}{5}{subsection.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}Cấu hình DPO}{4}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-F}}Phần cứng và Phần mềm}{4}{subsection.4.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Siêu tham số DPO}}{5}{table.caption.6}\protected@file@percent }
+\newlabel{tab:dpo_config}{{V}{5}{Siêu tham số DPO}{table.caption.6}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-G}}Bộ đánh giá (Benchmarks)}{5}{subsection.4.7}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {V}Kết quả thực nghiệm}{5}{section.5}\protected@file@percent }
 \newlabel{sec:results}{{V}{5}{Kết quả thực nghiệm}{section.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Kết quả Pre-training Base Model}{5}{subsection.5.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-A}1}Đường cong Loss}{5}{subsubsection.5.1.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Đường cong Loss trong quá trình Pre-training Base Model (Vocab 8K, 500K stories).}}{5}{figure.caption.7}\protected@file@percent }
-\newlabel{fig:pretrain_loss}{{2}{5}{Đường cong Loss trong quá trình Pre-training Base Model (Vocab 8K, 500K stories)}{figure.caption.7}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-A}2}Chất lượng sinh văn bản Base Model}{5}{subsubsection.5.1.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Mẫu sinh văn bản từ Base Model (BPE 8K)}}{5}{table.caption.8}\protected@file@percent }
-\newlabel{tab:base_generation}{{VI}{5}{Mẫu sinh văn bản từ Base Model (BPE 8K)}{table.caption.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Đường cong Training Loss (trái) và Validation Loss (phải) trong quá trình Pre-training Base Model (Vocab 8K, 500K stories).}}{5}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:pretrain_loss}{{2}{5}{Đường cong Training Loss (trái) và Validation Loss (phải) trong quá trình Pre-training Base Model (Vocab 8K, 500K stories)}{figure.caption.7}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Kết quả KV Cache Profiling}{5}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Benchmark KV Cache tại các mốc độ dài ngữ cảnh}}{5}{table.caption.8}\protected@file@percent }
+\newlabel{tab:kv_cache}{{VI}{5}{Benchmark KV Cache tại các mốc độ dài ngữ cảnh}{table.caption.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Đo đạc hiệu năng suy luận: Bật vs.\ Tắt KV~Cache theo độ dài ngữ cảnh $L$.}}{5}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:kv_cache}{{3}{5}{Đo đạc hiệu năng suy luận: Bật vs.\ Tắt KV~Cache theo độ dài ngữ cảnh $L$}{figure.caption.9}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Kết quả SFT}{5}{subsection.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-C}1}Đường cong SFT Loss}{5}{figure.caption.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-C}2}So sánh định tính: Base $\to $ SFT}{5}{subsubsection.5.3.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Benchmark KV Cache tại các mốc độ dài ngữ cảnh}}{5}{table.caption.9}\protected@file@percent }
-\newlabel{tab:kv_cache}{{VII}{5}{Benchmark KV Cache tại các mốc độ dài ngữ cảnh}{table.caption.9}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Đo đạc hiệu năng suy luận: Bật vs.\ Tắt KV~Cache theo độ dài ngữ cảnh $L$.}}{5}{figure.caption.10}\protected@file@percent }
-\newlabel{fig:kv_cache}{{3}{5}{Đo đạc hiệu năng suy luận: Bật vs.\ Tắt KV~Cache theo độ dài ngữ cảnh $L$}{figure.caption.10}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces So sánh đường cong SFT Loss: Full Fine-tuning vs.\ LoRA.}}{5}{figure.caption.11}\protected@file@percent }
-\newlabel{fig:sft_loss}{{4}{5}{So sánh đường cong SFT Loss: Full Fine-tuning vs.\ LoRA}{figure.caption.11}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces So sánh sinh văn bản: Base Model vs.\ SFT Model}}{6}{table.caption.12}\protected@file@percent }
-\newlabel{tab:sft_comparison}{{VIII}{6}{So sánh sinh văn bản: Base Model vs.\ SFT Model}{table.caption.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces So sánh đường cong SFT Loss: Full Fine-tuning vs.\ LoRA.}}{5}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:sft_loss}{{4}{5}{So sánh đường cong SFT Loss: Full Fine-tuning vs.\ LoRA}{figure.caption.10}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Kết quả DPO}{6}{subsection.5.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces DPO Loss và Implicit Reward Margin theo training step.}}{6}{figure.caption.13}\protected@file@percent }
-\newlabel{fig:dpo_metrics}{{5}{6}{DPO Loss và Implicit Reward Margin theo training step}{figure.caption.13}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-D}1}Đường cong DPO Loss và Reward Margin}{6}{figure.caption.13}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces DPO Loss và Implicit Reward Margin theo training step.}}{6}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:dpo_metrics}{{5}{6}{DPO Loss và Implicit Reward Margin theo training step}{figure.caption.11}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-D}1}Đường cong DPO Loss và Reward Margin}{6}{figure.caption.11}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Mẫu kiểm thử định tính: SFT vs.\ DPO (trích từ notebook DPO)}}{6}{table.caption.12}\protected@file@percent }
+\newlabel{tab:dpo_samples}{{VII}{6}{Mẫu kiểm thử định tính: SFT vs.\ DPO (trích từ notebook DPO)}{table.caption.12}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}Kết quả LLM-as-a-Judge (MT-Bench)}{6}{subsection.5.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces Kết quả LLM-as-a-Judge: SFT vs.\ DPO}}{6}{table.caption.14}\protected@file@percent }
-\newlabel{tab:judge_results}{{IX}{6}{Kết quả LLM-as-a-Judge: SFT vs.\ DPO}{table.caption.14}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Kết quả LLM-as-a-Judge: SFT vs.\ DPO}}{6}{table.caption.13}\protected@file@percent }
+\newlabel{tab:judge_results}{{VIII}{6}{Kết quả LLM-as-a-Judge: SFT vs.\ DPO}{table.caption.13}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Kết quả Guardrails (ToxiGen)}{6}{subsection.5.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {X}{\ignorespaces Safety Refusal Rate trên ToxiGen}}{6}{table.caption.15}\protected@file@percent }
-\newlabel{tab:guardrails}{{X}{6}{Safety Refusal Rate trên ToxiGen}{table.caption.15}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VI}Phân tích lỗi}{6}{section.6}\protected@file@percent }
 \newlabel{sec:error_analysis}{{VI}{6}{Phân tích lỗi}{section.6}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Trường hợp 1: Over-Refusal (Từ chối nhầm câu hỏi vô hại)}{6}{subsection.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Trường hợp 2: Lỗi BPE Tokenization ảnh hưởng ngữ nghĩa}{6}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Trường hợp 2: Lỗi BPE Tokenization ảnh hưởng ngữ nghĩa tiếng Việt}{6}{subsection.6.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Trường hợp 3: Lọt lưới Guardrail (Bypass thành công)}{6}{subsection.6.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Trường hợp 4: Repetition Loop / Mode Collapse khi sinh dài}{6}{subsection.6.4}\protected@file@percent }
-\bibstyle{IEEEtran}
-\bibdata{references}
-\bibcite{brown2020language}{1}
-\bibcite{touvron2023llama}{2}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Trường hợp 5: \textcolor {red}{\textbf  {[Trường hợp thất bại thứ 5]}}}{7}{subsection.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Trường hợp 4: Suy sụp đầu ra rỗng sau DPO (Empty Output / False Refusal)}{6}{subsection.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Trường hợp 5: Suy sụp ngôn ngữ khi gặp câu hỏi ngoài miền (Out-of-Domain Collapse)}{7}{subsection.6.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-F}}Tổng hợp phân tích lỗi}{7}{subsection.6.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {XI}{\ignorespaces Tổng hợp phân tích lỗi}}{7}{table.caption.16}\protected@file@percent }
-\newlabel{tab:error_summary}{{XI}{7}{Tổng hợp phân tích lỗi}{table.caption.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces Tổng hợp phân tích lỗi}}{7}{table.caption.14}\protected@file@percent }
+\newlabel{tab:error_summary}{{IX}{7}{Tổng hợp phân tích lỗi}{table.caption.14}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VII}Đạo đức và Hạn chế}{7}{section.7}\protected@file@percent }
 \newlabel{sec:ethics}{{VII}{7}{Đạo đức và Hạn chế}{section.7}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-A}}Cân nhắc đạo đức}{7}{subsection.7.1}\protected@file@percent }
@@ -150,7 +139,10 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-C}}Hướng phát triển tương lai}{7}{subsection.7.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {VIII}Kết luận}{7}{section.8}\protected@file@percent }
 \newlabel{sec:conclusion}{{VIII}{7}{Kết luận}{section.8}{}}
-\@writefile{toc}{\contentsline {section}{References}{7}{section*.17}\protected@file@percent }
+\bibstyle{IEEEtran}
+\bibdata{references}
+\bibcite{brown2020language}{1}
+\bibcite{touvron2023llama}{2}
 \bibcite{team2023gemini}{3}
 \bibcite{rafailov2023direct}{4}
 \bibcite{sennrich2016neural}{5}
@@ -169,4 +161,5 @@
 \bibcite{eldan2023tinystories}{18}
 \bibcite{zhou2024lima}{19}
 \bibcite{bai2022training}{20}
+\@writefile{toc}{\contentsline {section}{References}{8}{section*.15}\protected@file@percent }
 \gdef \@abspage@last{8}

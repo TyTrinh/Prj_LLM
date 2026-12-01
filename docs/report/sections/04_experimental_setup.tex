@@ -22,8 +22,8 @@ Sau tokenize bằng BPE 8K:
     \item Kích thước \texttt{train.bin}: 192.4 MB, \texttt{val.bin}: 10.2 MB (dtype \texttt{uint16}).
 \end{itemize}
 
-\subsubsection{Alpaca-Cleaned (SFT)}
-1.800 mẫu hướng dẫn chất lượng cao từ tập Alpaca-Cleaned, tuân theo triết lý LIMA~\cite{zhou2024lima} (chất lượng $>$ số lượng). Trộn thêm 200 mẫu Replay Buffer từ TinyStories Train split (index 200k--475k, seed=42) để chống Catastrophic Forgetting. Tổng cộng 2.000 mẫu, trong đó 5\% (100 mẫu) dùng cho validation.
+\subsubsection{Databricks-Dolly-15k (SFT)}
+1.800 mẫu hướng dẫn chất lượng cao từ tập Databricks-Dolly-15k, tuân theo triết lý LIMA~\cite{zhou2024lima} (chất lượng $>$ số lượng). Trộn thêm 200 mẫu Replay Buffer từ TinyStories Train split (index 200k--475k, seed=42) để chống Catastrophic Forgetting. Tổng cộng 2.000 mẫu, trong đó 5\% (100 mẫu) dùng cho validation.
 
 Chat Template thống nhất:
 \begin{center}
@@ -31,7 +31,7 @@ Chat Template thống nhất:
 \end{center}
 
 \subsubsection{Anthropic HH-RLHF (DPO)}
-Subset \placeholder{10.000--20.000} cặp ưu tiên từ tập Anthropic/hh-rlhf~\cite{bai2022training}, tách thành 3 trường: \texttt{prompt}, \texttt{chosen}, \texttt{rejected}. Tokenize song song cả hai chuỗi \texttt{prompt + chosen} và \texttt{prompt + rejected}, tạo \texttt{response\_mask} đánh dấu chính xác vị trí bắt đầu phần phản hồi.
+Subset 10.000 cặp ưu tiên từ tập Anthropic/hh-rlhf~\cite{bai2022training}, tách thành 3 trường: \texttt{prompt}, \texttt{chosen}, \texttt{rejected}. Tokenize song song cả hai chuỗi \texttt{prompt + chosen} và \texttt{prompt + rejected}, tạo \texttt{response\_mask} đánh dấu chính xác vị trí bắt đầu phần phản hồi.
 
 \subsection{Cấu hình mô hình}
 
@@ -82,7 +82,6 @@ Max Steps & 4.600 ($\approx$1.5 epochs) \\
 Weight Decay & 0.1 \\
 \midrule
 Peak VRAM & 2.88 GB \\
-Throughput & \placeholder{XX tokens/s} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -105,9 +104,9 @@ Learning Rate & $1 \times 10^{-4}$ \\
 Scheduler & Cosine + Warmup 10\% \\
 Epochs & 2 \\
 Grad Accumulation & 4 \\
-Dataset & 2.000 mẫu (1800 Alpaca + 200 Replay) \\
+Dataset & 2.000 mẫu (1800 Dolly-15k + 200 Replay) \\
 \midrule
-Tham số trainable & \placeholder{XX K} (\placeholder{X.X\%}) \\
+Tham số trainable & 131.07 K (0.44\%) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -137,10 +136,10 @@ Epochs & 3 \\
 \subsection{Phần cứng và Phần mềm}
 
 \begin{itemize}
-    \item \textbf{GPU:} \placeholder{NVIDIA T4 16GB / P100 16GB (Kaggle)}.
-    \item \textbf{Framework:} PyTorch \placeholder{2.X}, Python 3.12/3.13.
+    \item \textbf{GPU:} NVIDIA T4 x2 (16GB/GPU, Kaggle).
+    \item \textbf{Framework:} PyTorch 2.x, Python 3.12/3.13.
     \item \textbf{Nền tảng:} Kaggle Notebooks (phiên có GPU).
-    \item \textbf{Đánh giá:} LLM-as-a-Judge sử dụng \placeholder{GPT-4o-mini / Claude 3.5 Haiku}.
+    \item \textbf{Đánh giá:} LLM-as-a-Judge sử dụng \texttt{openai/gpt-oss-120b}.
 \end{itemize}
 
 \subsection{Bộ đánh giá (Benchmarks)}

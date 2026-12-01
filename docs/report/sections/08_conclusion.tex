@@ -12,7 +12,7 @@ Báo cáo này đã trình bày toàn bộ quy trình xây dựng một pipeline
     
     \item \textbf{Kiến trúc Transformer:} Lập trình từ số 0 mô hình Decoder-Only với 29.89 M tham số, tích hợp RMSNorm, RoPE, SwiGLU, Weight Tying, và KV~Cache động. Benchmark KV~Cache cho thấy tốc độ sinh tăng 64.15x lần tại $L=2048$.
     
-    \item \textbf{LoRA SFT:} Module LoRA tự viết chỉ cập nhật \placeholder{X.X\%} tham số ($W_q$, $W_v$), đạt Val Loss 4.94, biến Base Model từ chỉ biết sinh tiếp câu chuyện thành trợ lý biết nghe lệnh và dừng ở \texttt{<|eos|>}.
+    \item \textbf{LoRA SFT:} Module LoRA tự viết chỉ cập nhật 0.44\% tham số ($W_q$, $W_v$), đạt Val Loss 4.94, biến Base Model từ chỉ biết sinh tiếp câu chuyện thành trợ lý biết nghe lệnh và dừng ở \texttt{<|eos|>}.
     
     \item \textbf{DPO:} Triển khai DPO Loss với cải tiến Length Normalization và mẹo tiết kiệm 50\% VRAM. Mô hình sau DPO đạt Win-rate 50.0\% so với SFT trên MT-Bench (đánh giá bởi LLM-as-a-Judge).
     
@@ -21,4 +21,4 @@ Báo cáo này đã trình bày toàn bộ quy trình xây dựng một pipeline
 
 Toàn bộ hệ thống chứng minh rằng có thể xây dựng và hiểu sâu từng thành phần cốt lõi của LLM hiện đại mà không phụ thuộc vào các framework có sẵn. Các cải tiến kỹ thuật (Weight Tying, Length Normalization, VRAM optimization) mang lại giá trị thực tiễn rõ rệt cho môi trường tài nguyên hạn chế.
 
-Mã nguồn hoàn chỉnh được công khai tại: \placeholder{\url{https://github.com/username/Prj\_LLM}}.
+Mã nguồn hoàn chỉnh được công khai tại: \url{https://github.com/TyTrinh/Prj_LLM.git}.

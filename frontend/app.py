@@ -23,7 +23,6 @@ from src.tokenizer.bpe import BytePairTokenizer
 from src.guardrails import GuardrailPipeline
 from src.inference.engine import InferenceEngine
 
-from frontend.components.chat_tab import render_chat_tab
 from frontend.components.comparison_tab import render_comparison_tab
 from frontend.components.guardrails_tab import render_guardrails_tab
 from frontend.components.profiling_tab import render_profiling_tab
@@ -88,23 +87,20 @@ def create_ui() -> gr.Blocks:
     with gr.Blocks(title="DUT_AI Capstone Dashboard - Alignment & Safety") as demo:
         gr.Markdown(
             """
-            # 🚀 DUT_AI Capstone Project: Small LLM Alignment & Two-Tier Guardrails
-            **Mô hình Ngôn ngữ Lớn Decoder-Only (30M Parameters) xây dựng từ số 0 bằng PyTorch thuần**  
-            *Hệ thống tích hợp: Custom BPE 8K, Dynamic KV Cache, LoRA PEFT, DPO Alignment & Two-Tier Guardrails*
+            # DUT_AI Capstone Project: Small LLM Alignment & Two-Tier Guardrails
+            **Mô hình Ngôn ngữ Lớn Decoder-Only (29.89M Parameters) xây dựng từ số 0 bằng PyTorch thuần**  
+            *Custom BPE 8K | Dynamic KV Cache | LoRA PEFT | DPO Alignment | Two-Tier Guardrails*
             """
         )
 
         with gr.Tabs():
-            with gr.TabItem("⚖️ So sánh Đối đầu (Base vs SFT vs DPO + Guardrails)"):
+            with gr.TabItem("So sánh (Base vs SFT vs DPO)"):
                 render_comparison_tab(engine_base, engine_sft, engine_dpo_guard)
 
-            with gr.TabItem("💬 Trò chuyện Tương tác (Interactive Chat)"):
-                render_chat_tab()
+            with gr.TabItem("Kiểm thử Guardrails"):
+                render_guardrails_tab(guardrails=guardrails, engine=engine_dpo_guard)
 
-            with gr.TabItem("🛡️ Kiểm tra An toàn & Rào chắn (Guardrails Monitor)"):
-                render_guardrails_tab()
-
-            with gr.TabItem("📊 Đo đạc Thực nghiệm KV Cache (Profiling Benchmark)"):
+            with gr.TabItem("KV Cache Profiling"):
                 render_profiling_tab()
 
     return demo

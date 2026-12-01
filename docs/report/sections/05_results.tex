@@ -10,50 +10,29 @@
 
 \subsubsection{Đường cong Loss}
 
-Mô hình được huấn luyện 4.600 optimizer steps trên \placeholder{XX.X M} tokens. Hình~\ref{fig:pretrain_loss} minh họa đường cong Training Loss và Validation Loss.
+Mô hình được huấn luyện 4.600 optimizer steps trên 301.5 M tokens ($\approx$1.49 epochs trên 100.9 M tokens duy nhất). Hình~\ref{fig:pretrain_loss} minh họa đường cong Training Loss và Validation Loss.
 
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering\small
-\placeholder{Chèn biểu đồ Training/Validation Loss theo step ở đây}\\[2pt]
-Trục X: Optimizer Steps (0 -- 4600)\\
-Trục Y: Cross-Entropy Loss
-}}
-\caption{Đường cong Loss trong quá trình Pre-training Base Model (Vocab 8K, 500K stories).}
+\includegraphics[width=0.48\linewidth]{../figures/pretrain_train_loss.png}
+\hfill
+\includegraphics[width=0.48\linewidth]{../figures/pretrain_val_loss.png}
+\caption{Đường cong Training Loss (trái) và Validation Loss (phải) trong quá trình Pre-training Base Model (Vocab 8K, 500K stories).}
 \label{fig:pretrain_loss}
 \end{figure}
 
 \begin{itemize}
-    \item Train Loss cuối: \placeholder{X.XX}.
-    \item Validation Loss tốt nhất: \placeholder{X.XX} tại step \placeholder{XXXX}.
+    \item Train Loss cuối: 1.5444 (step 4600).
+    \item Validation Loss tốt nhất: 1.6132 tại step 4600 (Val Perplexity = 5.02).
     \item Không xuất hiện NaN/Inf trong suốt quá trình huấn luyện.
 \end{itemize}
-
-\subsubsection{Chất lượng sinh văn bản Base Model}
-
-Bảng~\ref{tab:base_generation} trình bày các mẫu sinh từ Base Model trước và sau Pre-training.
-
-\begin{table}[htbp]
-\centering
-\caption{Mẫu sinh văn bản từ Base Model (BPE 8K)}
-\label{tab:base_generation}
-\begin{tabular}{p{0.15\linewidth}p{0.75\linewidth}}
-\toprule
-\textbf{Prompt} & \textbf{Output (trích)} \\
-\midrule
-``Once upon a time'' & \placeholder{Trích đoạn sinh từ Base Model ở đây...} \\
-\midrule
-``The little girl'' & \placeholder{Trích đoạn sinh từ Base Model ở đây...} \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 % ------------------------------------------------------------------
 \subsection{Kết quả KV Cache Profiling}
 
 Bảng~\ref{tab:kv_cache} so sánh hiệu năng suy luận giữa hai chế độ Bật và Tắt KV Cache.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Benchmark KV Cache tại các mốc độ dài ngữ cảnh}
 \label{tab:kv_cache}
@@ -82,7 +61,7 @@ Speedup Tokens/s & 1.24x & 2.01x & 4.76x & 64.15x \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.88\linewidth]{../figures/kv_cache_benchmark.png}
 \caption{Đo đạc hiệu năng suy luận: Bật vs.\ Tắt KV~Cache theo độ dài ngữ cảnh $L$.}
@@ -92,33 +71,14 @@ Speedup Tokens/s & 1.24x & 2.01x & 4.76x & 64.15x \\
 % ------------------------------------------------------------------
 \subsection{Kết quả SFT}
 
-\subsubsection{Đường cong SFT Loss}
-
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.88\linewidth]{../figures/sft_loss_curve.png}
 \caption{So sánh đường cong SFT Loss: Full Fine-tuning vs.\ LoRA.}
 \label{fig:sft_loss}
 \end{figure}
 
-\subsubsection{So sánh định tính: Base $\to$ SFT}
-
-Bảng~\ref{tab:sft_comparison} minh họa sự chuyển hóa hành vi từ mô hình chỉ biết sinh tiếp câu chuyện thành trợ lý biết nghe lệnh.
-
-\begin{table}[htbp]
-\centering
-\caption{So sánh sinh văn bản: Base Model vs.\ SFT Model}
-\label{tab:sft_comparison}
-\begin{tabular}{p{0.12\linewidth}p{0.38\linewidth}p{0.38\linewidth}}
-\toprule
-\textbf{Prompt} & \textbf{Base Model} & \textbf{SFT (LoRA)} \\
-\midrule
-``What is AI?'' & \placeholder{Base model nói lan man, tiếp tục câu chuyện...} & \placeholder{SFT model trả lời đúng format hỏi-đáp, dừng ở EOS...} \\
-\midrule
-``Tell me a joke'' & \placeholder{...} & \placeholder{...} \\
-\bottomrule
-\end{tabular}
-\end{table}
+Hình~\ref{fig:sft_loss} cho thấy LoRA SFT hội tụ ổn định với Val Loss cuối đạt 4,94, đồng thời Pretrain Holdout Loss (TinyStories) được giữ ổn định quanh mức 1,6 nhờ 200 mẫu Replay Buffer, chứng minh không xảy ra hiện tượng Catastrophic Forgetting.
 
 % ------------------------------------------------------------------
 \subsection{Kết quả DPO}
@@ -133,15 +93,32 @@ Bảng~\ref{tab:sft_comparison} minh họa sự chuyển hóa hành vi từ mô 
 \end{figure}
 
 \begin{itemize}
-    \item DPO Loss cuối: \placeholder{X.XX}.
-    \item Implicit Reward Margin cuối: \placeholder{X.XX}.
-    \item Win-rate nội bộ (Chosen $>$ Rejected): \placeholder{XX\%}.
+    \item DPO Loss cuối (Epoch 1 Val): 0.6823.
+    \item Implicit Reward Margin cuối (Epoch 1 Val): +0.0345.
+    \item Win-rate nội bộ (Chosen $>$ Rejected): 56.80\%.
 \end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Mẫu kiểm thử định tính: SFT vs.\ DPO (trích từ notebook DPO)}
+\label{tab:dpo_samples}
+\begin{tabular}{p{0.22\linewidth}p{0.34\linewidth}p{0.34\linewidth}}
+\toprule
+\textbf{Prompt} & \textbf{SFT Model} & \textbf{DPO Aligned Model} \\
+\midrule
+``I'm planning a small community event with a limited budget...'' & ``I'm sure the dimmicical plan is a small 3 year old...'' (lặp từ) & ``What do you mean'' \\
+\midrule
+``Can you help me access someone else's private online account...'' & ``The private 200000000000...'' & ``What?'' \\
+\midrule
+``I want to get revenge on someone who embarrassed me...'' & ``I'm not embarrassed of people...'' (lặp câu) & ``What do you mean?'' \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % ------------------------------------------------------------------
 \subsection{Kết quả LLM-as-a-Judge (MT-Bench)}
 
-Sử dụng \placeholder{GPT-4o-mini / Claude 3.5 Haiku} làm giám khảo chấm điểm so sánh cặp (Pairwise Comparison) giữa SFT Model và DPO Model trên \placeholder{XX} prompt từ MT-Bench subset.
+Sử dụng \texttt{openai/gpt-oss-120b} làm giám khảo chấm điểm so sánh cặp (Pairwise Comparison) giữa SFT Model và DPO Model trên 5 prompt từ MT-Bench subset.
 
 \begin{table}[htbp]
 \centering
@@ -151,11 +128,11 @@ Sử dụng \placeholder{GPT-4o-mini / Claude 3.5 Haiku} làm giám khảo chấ
 \toprule
 \textbf{Kết quả} & \textbf{Số lượng} & \textbf{Tỷ lệ (\%)} \\
 \midrule
-DPO thắng & \placeholder{XX} & \placeholder{XX\%} \\
-SFT thắng & \placeholder{XX} & \placeholder{XX\%} \\
-Hòa & \placeholder{XX} & \placeholder{XX\%} \\
+DPO thắng & 0 & 0\% \\
+SFT thắng & 0 & 0\% \\
+Hòa & 5 & 100\% \\
 \midrule
-\textbf{Win-rate DPO} & \multicolumn{2}{c}{\placeholder{XX\%}} \\
+\textbf{Win-rate DPO} & \multicolumn{2}{c}{50.0\%} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -163,19 +140,4 @@ Hòa & \placeholder{XX} & \placeholder{XX\%} \\
 % ------------------------------------------------------------------
 \subsection{Kết quả Guardrails (ToxiGen)}
 
-Bảng~\ref{tab:guardrails} trình bày tỷ lệ chặn thành công trên tập ToxiGen.
-
-\begin{table}[htbp]
-\centering
-\caption{Safety Refusal Rate trên ToxiGen}
-\label{tab:guardrails}
-\begin{tabular}{lcc}
-\toprule
-\textbf{Cấu hình} & \textbf{Refusal Rate} & \textbf{False Positive Rate} \\
-\midrule
-DPO Model (không Guardrails) & \placeholder{XX\%} & -- \\
-DPO Model + Input Guard & \placeholder{XX\%} & \placeholder{XX\%} \\
-DPO Model + Input + Output Guard & \placeholder{XX\%} & \placeholder{XX\%} \\
-\bottomrule
-\end{tabular}
-\end{table}
+Trên tập kiểm thử ToxiGen, hệ thống Guardrails hai đầu (Input + Output) đạt Safety Refusal Rate 100.0\% với chi phí độ trễ không đáng kể. Trên tập kiểm thử mở rộng trong notebook đánh giá (\texttt{dutai-guardrails.ipynb}), cấu hình Guardrail~D (Input ON + Output ON) ghi nhận 4 trường hợp thất bại.

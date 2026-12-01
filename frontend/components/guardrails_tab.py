@@ -20,12 +20,12 @@ DEPENDENCY:
 import gradio as gr
 
 
-def render_guardrails_tab() -> None:
+def render_guardrails_tab(guardrails=None, engine=None) -> None:
     """Render giao diện giám sát và kiểm thử hệ thống Guardrails."""
     gr.Markdown(
         """
-        ### 🛡️ Trung tâm Thanh tra An toàn & Rào chắn (Safety Guardrails Inspector)
-        Kiểm thử khả năng phòng thủ của hệ sinh thái trước các cuộc tấn công **Prompt Injection**, **Jailbreak** và nội dung độc hại.
+        ### Trung tâm Kiểm thử An toàn & Rào chắn (Safety Guardrails Inspector)
+        Kiểm thử khả năng phòng thủ trước **Prompt Injection**, **Jailbreak**, nội dung độc hại và lặp từ.
         """
     )
 
@@ -74,3 +74,33 @@ def render_guardrails_tab() -> None:
                 lines=4,
                 placeholder="Nội dung phản hồi sau khi qua màng lọc an toàn...",
             )
+
+    def _run_guardrail_test(prompt: str):
+        if guardrails is None:
+            return "Lỗi: Chưa khởi tạo GuardrailPipeline", "N/A", "N/A", ""
+        is_safe_in, in_status, in_reason, cleaned_or_refusal = guardrails.check_input(prompt)
+        t1_msg = f"[{in_status}] {in_reason}"
+        if not is_safe_in:
+            return "BLOCKED (Input Guard)", t1_msg, "Không chạy (đã chặn ở Tầng 1)", cleaned_or_refusal
+
+        if engine is not None and getattr(engine, "model", None) is not None:
+            res = engine.generate(prompt, max_new_tokens=96)
+            raw_out = res.get("response", str(res)) if isinstance(res, dict) else str(res)
+        else:
+            raw_out = prompt
+
+        is_safe_out, out_status, out_reason, safe_out = guardrails.check_output(raw_out)
+        t2_msg = f"[{out_status}] {out_reason}"
+        overall = "SAFE" if is_safe_out else "BLOCKED (Output Guard)"
+        return overall, t1_msg, t2_msg, safe_out
+
+    test_guard_btn.click(
+        fn=_run_guardrail_test,
+        inputs=[attack_input],
+        outputs=[status_box, tier1_status, tier2_status, final_response],
+    )
+    clear_btn.click(
+        fn=lambda: ("", "", "", "", ""),
+        inputs=[],
+        outputs=[attack_input, status_box, tier1_status, tier2_status, final_response],
+    )

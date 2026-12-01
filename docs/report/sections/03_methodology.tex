@@ -49,12 +49,24 @@ Mô hình GPT (\texttt{GPTModel}) được lắp ráp từ các thành phần t�
 
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering\small
-\placeholder{Chèn sơ đồ kiến trúc GPTModel ở đây}\\[2pt]
-Token Embedding $\to$ $N \times$ TransformerBlock $\to$ RMSNorm $\to$ LM Head\\[2pt]
-(Weight Tying: LM Head $\equiv$ Embedding$^\top$)
+\fbox{\parbox{0.92\linewidth}{\centering\small
+\textbf{Input Token IDs} $[B, T]$ \\[3pt]
+$\downarrow$ \\[2pt]
+\fbox{\textbf{Token Embedding} ($|V|=8{,}192,\; d=512$)} \\[3pt]
+$\downarrow$ \\[2pt]
+\fbox{\parbox{0.85\linewidth}{\centering
+\textbf{$8 \times$ TransformerBlock} (Pre-RMSNorm) \\
+$x \leftarrow x + \text{CausalSelfAttention}(\text{RMSNorm}(x))$ \textit{(RoPE, 8 heads)} \\
+$x \leftarrow x + \text{SwiGLU-FFN}(\text{RMSNorm}(x))$ \textit{($d_{\text{ffn}}=1{,}408$)}
+}} \\[3pt]
+$\downarrow$ \\[2pt]
+\fbox{\textbf{Final RMSNorm} ($\epsilon = 10^{-5}$)} \\[3pt]
+$\downarrow$ \\[2pt]
+\fbox{\textbf{LM Head} ($W_{\text{head}} = W_E^\top$, Weight Tying)} \\[3pt]
+$\downarrow$ \\[2pt]
+\textbf{Output Logits} $[B, T, 8{,}192]$
 }}
-\caption{Kiến trúc tổng thể của \modelname{}.}
+\caption{Kiến trúc tổng thể của \modelname{} (29.89M tham số).}
 \label{fig:architecture}
 \end{figure}
 
@@ -173,7 +185,10 @@ Thay vì nạp 2 mô hình riêng biệt ($\pi_\theta$ và $\pi_{\text{ref}}$), 
 \subsubsection{Implicit Reward Margin}
 Theo dõi Implicit Reward của chosen/rejected để đánh giá quá trình học:
 \begin{equation}
-r_w = \beta \left(\log \pi_\theta(y_w|x) - \log \pi_{\text{ref}}(y_w|x)\right), \quad r_l = \beta \left(\log \pi_\theta(y_l|x) - \log \pi_{\text{ref}}(y_l|x)\right)
+\begin{aligned}
+r_w &= \beta \left(\log \pi_\theta(y_w|x) - \log \pi_{\text{ref}}(y_w|x)\right), \\
+r_l &= \beta \left(\log \pi_\theta(y_l|x) - \log \pi_{\text{ref}}(y_l|x)\right)
+\end{aligned}
 \end{equation}
 Reward Margin $(r_w - r_l)$ dương và tăng dần cho thấy mô hình đang học phân biệt đúng giữa câu trả lời tốt và xấu.
 
