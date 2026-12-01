@@ -1,59 +1,78 @@
-# LLM From Scratch: Alignment & Safety (Track B)
+# DUT_AI: Small LLM Training, PEFT & Alignment (Track B)
 
-Đồ án cuối khóa môn Large Language Models: **Xây dựng, Tối ưu và Căn chỉnh Mô hình Ngôn ngữ Lớn từ Số 0**  
-Chuyên sâu: **Hướng B - Tinh chỉnh Hiệu quả, Căn chỉnh Hành vi & An toàn (Alignment & Safety)**
+Đồ án môn Large Language Models: **Xây dựng, Tối ưu hóa và Căn chỉnh Mô hình Ngôn ngữ Lớn Decoder-Only từ số 0 bằng PyTorch thuần**  
+Quy mô: **30 triệu tham số (30M Parameters)** | Cửa sổ ngữ cảnh: **512 tokens** | Từ vựng: **BPE 8,192 tokens**  
+Chuyên sâu: **Track B - Tinh chỉnh Hiệu quả (LoRA PEFT), Căn chỉnh Hành vi (DPO) & Rào chắn An toàn (Two-Tier Guardrails)**
 
 ---
 
 ## 🎯 Điểm Nổi Bật Của Hệ Thống
-1. **Khung Cốt Lõi Bắt Buộc (Core):**
-   - Tự xây dựng kiến trúc **Decoder-Only Transformer** bằng PyTorch thuần (RMSNorm, RoPE, SwiGLU, Weight Tying).
-   - Tự lập trình cấu trúc dữ liệu **Dynamic KV Cache** phục vụ Autoregressive Decoding.
-   - Tự xây dựng thuật toán mã hóa từ vựng **Byte-Pair Encoding (BPE)** từ số 0.
-2. **Chuyên Sâu Hướng B (Alignment & Safety):**
-   - Module **PEFT (LoRA)** tự viết từ số 0: Gắn adapter vào $W_q, W_v$ và đóng băng trọng số gốc (< 3% trainable params).
-   - Hàm mất mát **DPO (Direct Preference Optimization)** tự viết không cần Reward Model.
-   - Hệ thống màng lọc an toàn **Hybrid Guardrails (2 tầng)** chống Prompt Injection, Jailbreak và lỗi lặp từ.
-3. **Cải Tiến Kỹ Thuật (10% điểm Rubric):**
-   - **LoRA Zero-Overhead Weight Merging & Adapter Hot-swapping:** Cho phép gập trọng số trực tiếp vào base model lúc inference và hoán đổi adapter linh hoạt.
-   - **Length-Normalized DPO Variant:** Khử hiện tượng Length Bias (mô hình thiên vị câu trả lời dài lan man).
-   - **Two-Tier Hybrid Guardrail Architecture:** Kết hợp Fast-path (Regex heuristic) và Deep-path (Semantic output filter).
+
+1. **Khung Cốt Lõi Kiến Trúc (Core Engine):**
+   - Tự xây dựng kiến trúc **Decoder-Only Transformer** bằng PyTorch thuần: RMSNorm, RoPE (Rotary Position Embeddings), SwiGLU FFN, và **Weight Tying** ($W_{\text{head}} = W_{\text{embed}}^T$).
+   - Thuật toán mã hóa từ vựng **Byte-Pair Encoding (BPE 8K)** tự xây dựng từ số 0 với cơ chế Byte-fallback.
+   - Cơ chế bộ đệm **Dynamic KV Cache** tối ưu hóa suy luận autoregressive $O(1)$ mỗi bước sinh mới.
+
+2. **Chuyên Sâu Track B (PEFT & Alignment):**
+   - **Low-Rank Adaptation (LoRA PEFT):** Tự lập trình lớp `LoRALinear` tiêm vào $W_q, W_v$, đóng băng toàn bộ tham số gốc (< 2% trainable parameters).
+   - **Direct Preference Optimization (DPO):** Tự viết hàm mất mát DPO Loss ($\beta=0.1$) căn chỉnh sở thích 3H trực tiếp trên tập Anthropic HH-RLHF mà không cần Reward Model phụ trợ.
+   - **Two-Tier Hybrid Guardrails:** Màng bọc an toàn 2 tầng kết hợp Proactive Inbound Defense (lọc Prompt Injection, Jailbreak, Unicode ẩn, Smart Truncation) và Reactive Outbound Filtering (lọc từ cấm, thuật toán trượt n-gram phát hiện và cắt tỉa suy sụp lặp từ).
+
+3. **Cải Tiến Kỹ Thuật (Rubric Khuyến khích):**
+   - **Length-Normalized DPO:** Khử hiện tượng Length Bias (thiên vị câu trả lời dài lan man).
+   - **Context-Aware Guardrails Whitelist:** Phân biệt rõ câu hỏi học thuật/nghiên cứu an ninh mạng vô hại với hành vi tấn công (triệt tiêu hiện tượng Over-refusal).
+   - **Smart Truncation:** Tự động cắt bỏ chu kỳ lặp n-gram ở đuôi câu trả lời thay vì xóa bỏ toàn bộ nội dung.
 
 ---
 
-## 📂 Tài Liệu Kiến Trúc & Thiết Kế Hệ Thống
-- 📐 [Tổng quan Kiến trúc Clean Architecture](docs/overview_architecture.md)
-- 🔄 [Chi tiết các Luồng Hoạt động & Luồng Dữ liệu](docs/detailed_code_flow.md)
-- 📋 [Bảng Đơn Trách Nhiệm Từng File (Single Responsibility Catalog)](docs/file_responsibilities.md)
-- ☁️ [Hướng dẫn Huấn luyện trên Kaggle/Colab & Đồng bộ Local](notebooks/cloud_workflow_guide.md)
-- 📌 [Bảng Theo dõi Tiến độ Dự án](TASKS.md)
+## 📂 Tài Liệu Kỹ Thuật Chi Tiết (Docs)
+
+Toàn bộ tài liệu thiết kế, phân tích mã nguồn và báo cáo nghiệm thu được lưu tại thư mục [`docs/`](docs/):
+
+- 📐 **Kiến trúc & Thiết kế:**
+  - [Tổng quan Kiến trúc Clean Architecture](docs/overview_architecture.md)
+  - [Chi tiết Luồng Dữ liệu & Call Flow](docs/detailed_code_flow.md)
+  - [Bảng Đơn Trách Nhiệm Từng File](docs/file_responsibilities.md)
+- 🛡️ **Giai đoạn 5 (Guardrails, Evaluation & Demo):**
+  - [Kiến trúc Two-Tier Guardrails](docs/giai_doan_5/Two_Tier_Guardrails.md)
+  - [Phương pháp luận LLM-as-a-Judge Evaluation](docs/giai_doan_5/LLM_As_A_Judge_Evaluation.md)
+  - [Báo cáo Phân tích Lỗi & Đối chứng 4 Giai đoạn (Error Analysis)](docs/giai_doan_5/Error_Analysis.md)
+  - [Báo cáo Khoa học & Hướng dẫn Đóng gói Demo](docs/giai_doan_5/Scientific_Paper_And_Demo.md)
+- 📌 **Checklist Nghiệm thu Dự án:** [TASK_new.md](TASK_new.md)
 
 ---
 
-## 🚀 Cài Đặt & Chạy Demo Một Lệnh (One-Click Run)
+## 🚀 Hướng Dẫn Chạy Một Lệnh (One-Click Run)
 
-### 1. Khởi tạo môi trường
-Dự án quản lý môi trường bằng công cụ hiện đại `uv` (Python 3.12):
+### 1. Khởi chạy Giao diện Web Gradio Dashboard
+Chỉ cần thực thi file batch hoặc lệnh python:
 ```bash
-# Tạo môi trường ảo và cài đặt gói
-uv venv --python 3.12 .venv
-.\.venv\Scripts\activate
-uv pip install -e .
-```
+# Cách 1: Click đúp hoặc chạy file batch (Windows)
+.\run_demo.bat
 
-### 2. Kiểm thử tự động (Unit Tests)
-Toàn bộ kiến trúc và các hàm toán học đều có test kiểm chứng:
-```bash
-pytest -v
+# Cách 2: Chạy trực tiếp bằng python
+.\.venv\Scripts\python.exe demo.py --host 127.0.0.1 --port 7860
 ```
+Truy cập trình duyệt tại: **`http://127.0.0.1:7860`** để trải nghiệm 4 tabs nghiệp vụ:
+- **Tab 1: ⚖️ So sánh Đối đầu (Tri-Mode Comparison):** Cùng một prompt, chạy và so sánh trực tiếp 3 chế độ: `Base Model` vs `SFT Model` vs `DPO + Guardrails` kèm đo lường thời gian (ms) và tốc độ (tokens/s).
+- **Tab 2: 💬 Trò chuyện Tương tác (Interactive Chat):** Chatbot tương tác có thanh trượt điều chỉnh siêu tham số giải mã (Temperature, Top-p, Top-k, Max tokens) và công tắc bật/tắt KV Cache, Guardrails.
+- **Tab 3: 🛡️ Thanh tra An toàn (Guardrails Inspector):** Kiểm thử phòng thủ Prompt Injection, Jailbreak DAN mode, ký tự Unicode ẩn và nội dung độc hại.
+- **Tab 4: 📊 Đo đạc Thực nghiệm KV Cache (Profiling Benchmark):** Biểu đồ đo tốc độ (Tokens/s), độ trễ TTFT vs. TPOT, và mức chiếm dụng Peak VRAM theo độ dài ngữ cảnh $L \in \{128, 512, 1024, 2048\}$.
 
-### 3. Khởi chạy Giao diện Web Gradio Dashboard
-Khởi chạy giao diện tương tác đa tab trực quan:
+---
+
+### 2. Tái lập Đánh giá Định lượng & Xuất Báo cáo Lỗi (LLM-as-a-Judge)
+Để chạy lại bài test MT-Bench Subset, ToxiGen Benchmark và tự động xuất file báo cáo Markdown:
 ```bash
-python demo.py
+.\.venv\Scripts\python.exe scripts/eval_judge.py --device cpu
 ```
-Truy cập tại: `http://localhost:7860` để trải nghiệm:
-- Tab 1: **Interactive Chat** (Chat với mô hình có KV Cache & Guardrails).
-- Tab 2: **Tri-mode Comparison** (So sánh song song Base vs SFT vs DPO).
-- Tab 3: **Safety Guardrails Monitor** (Thanh tra kiểm thử Prompt Injection / Jailbreak).
-- Tab 4: **KV Cache Profiling Dashboard** (Biểu đồ Tokens/s, Latency, Peak VRAM).
+Kết quả đo đạc sẽ được xuất tự động vào: `docs/giai_doan_5/Error_Analysis.md`.
+
+---
+
+### 3. Kiểm thử Tự động (Unit Tests)
+Toàn bộ mã nguồn dự án được kiểm thử nghiêm ngặt với 49+ unit tests:
+```bash
+.\.venv\Scripts\python.exe -m pytest -v
+```
+*(Kết quả: 100% Passed).*

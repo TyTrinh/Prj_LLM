@@ -17,9 +17,9 @@ Sử dụng 500.000 truyện ngắn từ tập TinyStories~\cite{eldan2023tinyst
 
 Sau tokenize bằng BPE 8K: 
 \begin{itemize}
-    \item Tổng tokens train: \placeholder{XX.X M tokens}.
-    \item Tổng tokens validation: \placeholder{X.X M tokens}.
-    \item Kích thước \texttt{train.bin}: \placeholder{XX MB}, \texttt{val.bin}: \placeholder{XX MB} (dtype \texttt{uint16}).
+    \item Tổng tokens train: 100.9 M tokens.
+    \item Tổng tokens validation: 5.3 M tokens.
+    \item Kích thước \texttt{train.bin}: 192.4 MB, \texttt{val.bin}: 10.2 MB (dtype \texttt{uint16}).
 \end{itemize}
 
 \subsubsection{Alpaca-Cleaned (SFT)}
@@ -56,7 +56,7 @@ Norm $\epsilon$ & $10^{-5}$ \\
 Weight Tying & Có \\
 Dropout & 0.0 \\
 \midrule
-\textbf{Tổng tham số} & \placeholder{~XX M} \\
+\textbf{Tổng tham số} & 29.89 M \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -81,7 +81,7 @@ Mixed Precision & fp16/bf16 \\
 Max Steps & 4.600 ($\approx$1.5 epochs) \\
 Weight Decay & 0.1 \\
 \midrule
-Peak VRAM & \placeholder{XX GB} \\
+Peak VRAM & 2.88 GB \\
 Throughput & \placeholder{XX tokens/s} \\
 \bottomrule
 \end{tabular}

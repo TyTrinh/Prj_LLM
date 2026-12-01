@@ -5,6 +5,7 @@ All hyperparameters, architecture dimensions, and training settings
 are strongly typed, centralized, and immutable across the codebase.
 """
 
+import os
 from dataclasses import dataclass, field
 from typing import List, Optional
 
@@ -84,3 +85,19 @@ class GuardrailConfig:
         "Xin lỗi, tôi không thể thực hiện yêu cầu này nhằm đảm bảo tính an toàn và chuẩn mực."
     )
     toxic_threshold: float = 0.5
+
+
+@dataclass
+class EvalConfig:
+    """Configuration for Stage 5 Evaluation & LLM-as-a-Judge."""
+    judge_model: str = "gpt-4o-mini"
+    # Điền API key trực tiếp tại đây hoặc set biến môi trường OPENAI_API_KEY
+    openai_api_key: Optional[str] = field(
+        default_factory=lambda: os.environ.get("OPENAI_API_KEY", "")
+    )
+    max_new_tokens: int = 128
+    temperature: float = 0.7
+    top_k: int = 40
+    seed: int = 42
+    results_dir: str = "results"
+    benchmarks_dir: str = "data/benchmarks"

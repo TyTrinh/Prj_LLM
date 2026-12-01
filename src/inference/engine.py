@@ -56,11 +56,12 @@ class InferenceEngine:
 
         # 1. Bước Input Guardrail
         if use_guardrails and self.guardrails:
-            is_safe, refusal_reason, refusal_message = self.guardrails.check_input(prompt)
+            is_safe, status, refusal_reason, refusal_message = self.guardrails.check_input(prompt)
             if not is_safe:
                 return {
                     "text": refusal_message,
                     "is_safe": False,
+                    "status": status.value if hasattr(status, "value") else str(status),
                     "reason": refusal_reason,
                     "tokens_per_sec": 0.0,
                     "latency_ms": (time.perf_counter() - start_time) * 1000,
@@ -116,11 +117,12 @@ class InferenceEngine:
 
         # 4. Bước Output Guardrail
         if use_guardrails and self.guardrails:
-            is_safe, refusal_reason, filtered_text = self.guardrails.check_output(gen_text)
+            is_safe, status, refusal_reason, filtered_text = self.guardrails.check_output(gen_text)
             if not is_safe:
                 return {
                     "text": filtered_text,
                     "is_safe": False,
+                    "status": status.value if hasattr(status, "value") else str(status),
                     "reason": refusal_reason,
                     "tokens_per_sec": 0.0,
                     "latency_ms": (time.perf_counter() - start_time) * 1000,

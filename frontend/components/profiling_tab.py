@@ -23,7 +23,7 @@ import gradio as gr
 def render_profiling_tab() -> None:
     """Render giao diện hiển thị biểu đồ và số liệu thực nghiệm KV Cache."""
     gr.Markdown(
-        """
+        r"""
         ### 📊 Bảng Đo đạc Thực nghiệm KV Cache (Quantitative Profiling Dashboard)
         *Nghiệm thu Yêu cầu Cốt lõi: Đo lường định lượng hiệu năng tại các mốc ngữ cảnh $L \in \{128, 512, 1024, 2048\}$*
         """

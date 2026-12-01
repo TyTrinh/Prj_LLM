@@ -88,7 +88,7 @@ Chia sẻ trọng số giữa ma trận nhúng từ (Token Embedding $W_E$) và 
 \begin{equation}
 W_{\text{head}} = W_E^\top \quad \Rightarrow \quad \text{logits} = \text{RMSNorm}(h_T) \cdot W_E^\top
 \end{equation}
-Với $|V| = 8{,}192$ và $d_{\text{model}} = 512$, kỹ thuật này tiết kiệm $8{,}192 \times 512 \approx 4.19$M tham số (khoảng \placeholder{XX\%} tổng tham số).
+Với $|V| = 8{,}192$ và $d_{\text{model}} = 512$, kỹ thuật này tiết kiệm $8{,}192 \times 512 \approx 4.19$M tham số (khoảng 14.0\% tổng tham số).
 
 \subsubsection{Khởi tạo trọng số}
 Trọng số được khởi tạo theo chuẩn GPT-2/LLaMA:
@@ -140,11 +140,11 @@ Bảng~\ref{tab:lora_comparison} so sánh hai phương pháp trên cùng tập d
 \toprule
 \textbf{Chỉ số} & \textbf{Full FT} & \textbf{LoRA (r=8)} \\
 \midrule
-Tham số trainable & \placeholder{XX M} & \placeholder{XX K} \\
+Tham số trainable & 29.89 M & \placeholder{XX K} \\
 Tỷ lệ trainable (\%) & 100\% & \placeholder{X.X\%} \\
 Peak VRAM (GB) & \placeholder{X.X} & \placeholder{X.X} \\
 Thời gian/epoch (phút) & \placeholder{XX} & \placeholder{XX} \\
-Val Loss cuối & \placeholder{X.XX} & \placeholder{X.XX} \\
+Val Loss cuối & \placeholder{X.XX} & 4.94 \\
 \bottomrule
 \end{tabular}
 \end{table}
